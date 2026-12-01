@@ -1,5 +1,11 @@
 # 다음 작업자가 가장 먼저 읽을 문서
 
+## 격리 동기화 구현 체크포인트 | 2026-12-01
+
+운영 main은 27f4be4 / Pages #62 유지. 이 브랜치 design-sync-lab은 합성 자료 전용 동기화 구현 9개 파일, 통합시험 8/8을 기록한다. 먼저 [구현 인수인계](SYNC_IMPLEMENTATION_STATUS.md)를 열고 `node design-sync.test.mjs`부터 재실행한다. 기존 PC 읽기 전용 실측: 개인 595/2/1, 디자인 썸네일 211/커버 46/공통 2, 링크 6, 사명 이미지 두 슬롯 정상. 운영 배포·외부 저장·실데이터 이전·실제 휴대폰은 미완료. 같은 문서의 승인 A/B/C를 구분하고 운영 main과 Worker/KV를 유지한다.
+
+---
+
 ## 최신 UI 및 동기화 인수인계 | 2026-12-01
 
 - **운영 UI:** [12b2283](https://github.com/subinan0204/loriano-archive/commit/12b2283977a5e20c0012afe3fa30c564b5f8ee8f) / [Pages #61 성공](https://github.com/subinan0204/loriano-archive/actions/runs/46593857116). 재생목록 상태 박스와 내부 시간·캐시 정보 제거. 수동 목록 다시 불러오기, 자동/재접속 갱신과 마지막 정상 목록 보존 유지. 운영 1440px·390px에서 확인(실제 휴대폰 아님).

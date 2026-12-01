@@ -1,5 +1,11 @@
 # 배포와 검증
 
+## 격리 동기화 구현 체크포인트 | 2026-12-01
+
+격리 브랜치는 운영 배포 대상이 아니다. 기존 운영 Pages #62 / main 27f4be4와 Worker/KV 변경 없음. 새 스테이징은 보안 경계·비용·권한 승인 후 별도 준비한다. 현재 합성 루프백 실행 명령은 [구현 인수인계](SYNC_IMPLEMENTATION_STATUS.md).
+
+---
+
 ## 최신 UI 및 동기화 인수인계 | 2026-12-01
 
 [UI 12b2283](https://github.com/subinan0204/loriano-archive/commit/12b2283977a5e20c0012afe3fa30c564b5f8ee8f) · [Pages #61 성공](https://github.com/subinan0204/loriano-archive/actions/runs/46593857116). 변경 소스는 디자인 HTML, JS, 보강 CSS 3개. 기존 두 Worker 소스, 설정, 서비스워커, 메인 및 디자인 저장·재생목록 모듈 동일. 공개 GET 지정 210개, UI 운영 응답 검증. 별도 동기화 서비스나 보안 설정은 배포하지 않았다.

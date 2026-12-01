@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="color-scheme" content="light">
+  <title>동기화 랩 · 격리된 시연</title>
+  <link rel="stylesheet" href="./design-sync-lab.css">
+  <script type="module" src="./design-sync-lab.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="동기화 랩 처음으로">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span>LORIANO <span class="brand-light">SYNC LAB</span></span>
+    </a>
+    <span class="lab-tag"><span class="tag-dot"></span> 프로덕션과 연결되지 않은 랩</span>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="intro">
+      <div class="eyebrow">ISOLATED LOOPBACK DEMO</div>
+      <h1>동기화 동작을<br class="mobile-break"> 안전하게 살펴보세요</h1>
+      <p>실제 계정이나 파일 없이, 두 개의 합성 동영상 항목으로 동기화 흐름을 시험합니다.</p>
+      <div class="safety-note" role="note">
+        <span class="shield" aria-hidden="true">✓</span>
+        <div><strong>휘발성 시연 공간</strong><span>이 랩의 변경사항은 임시입니다. 실제 파일을 선택하거나 업로드하지 않으며, 클라우드·프로덕션 서비스와 연결되지 않습니다. 코드는 URL에 넣지 않고 이 페이지 안에서만 입력합니다.</span></div>
+      </div>
+    </section>
+
+    <section class="status-card" aria-labelledby="status-heading">
+      <div class="status-main">
+        <div class="status-icon" aria-hidden="true"><span></span></div>
+        <div class="status-copy">
+          <div class="section-kicker">현재 기기</div>
+          <h2 id="status-heading">동기화 상태</h2>
+          <p id="status-message" aria-live="polite">아직 동기화를 시작하지 않았습니다. 시작 전에는 일반 페이지 상태입니다.</p>
+        </div>
+      </div>
+      <div class="status-metrics">
+        <div><span class="metric-label">마지막 동기화</span><strong id="last-sync">없음</strong></div>
+        <div><span class="metric-label">대기 중 변경</span><strong id="pending-count">0</strong></div>
+      </div>
+      <div class="status-controls">
+        <label class="toggle-line"><input id="offline-toggle" type="checkbox"><span class="toggle-ui" aria-hidden="true"></span><span>오프라인 시뮬레이션</span></label>
+        <button id="sync-button" class="button button-primary" type="button" disabled>지금 동기화</button>
+      </div>
+    </section>
+
+    <section class="setup-grid" aria-label="동기화 시작 및 기기 연결">
+      <article class="panel setup-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">새 시연 공간</div><h2>이 기기에서 시작</h2></div>
+          <span class="step-number">01</span>
+        </div>
+        <p class="panel-copy">새로운 임시 보관함과 복구 코드를 만듭니다. 복구 코드는 요청할 때만 화면에 표시됩니다.</p>
+        <button id="create-button" class="button button-dark full-button" type="button">시연 공간 만들기</button>
+        <label class="check-line"><input id="show-recovery-toggle" type="checkbox"><span>복구 코드 표시하기</span></label>
+        <div id="recovery-output" class="code-output" hidden>
+          <div><span class="code-caption">이 기기의 복구 코드</span><code id="recovery-code">아직 생성되지 않았습니다</code></div>
+          <p>안전한 테스트 용도로만 사용하세요. 이 코드는 URL에 포함되지 않습니다.</p>
+        </div>
+        <div id="vault-id-line" class="subtle-line" hidden>시연 보관함 <code id="vault-id"></code></div>
+      </article>
+
+      <article class="panel setup-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">임시 기기 연결</div><h2>페어링 코드 만들기</h2></div>
+          <span class="step-number">02</span>
+        </div>
+        <p class="panel-copy">다른 랩 세션을 연결하기 위한 짧은 수명의 코드를 생성합니다.</p>
+        <label class="field-label" for="pair-ttl">유효 시간</label>
+        <select id="pair-ttl" class="text-field">
+          <option value="60000">1분</option>
+          <option value="300000" selected>5분</option>
+          <option value="900000">15분</option>
+        </select>
+        <button id="pair-button" class="button button-outline full-button" type="button" disabled>페어링 코드 생성</button>
+        <div id="pair-output" class="code-output pair-output" hidden>
+          <div><span class="code-caption">페어링 코드</span><code id="pair-code"></code></div>
+          <p>코드를 주소창이나 링크에 붙이지 마세요. 랩의 연결 입력란에 직접 입력합니다.</p>
+        </div>
+      </article>
+
+      <article class="panel setup-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">다른 세션에 참여</div><h2>페어링으로 참여</h2></div>
+          <span class="step-number">03</span>
+        </div>
+        <p class="panel-copy">다른 랩에서 생성한 페어링 코드를 직접 입력합니다.</p>
+        <label class="field-label" for="join-code">페어링 코드</label>
+        <input id="join-code" class="text-field code-field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="코드를 여기에 입력" maxlength="256">
+        <button id="join-button" class="button button-outline full-button" type="button">코드로 참여</button>
+      </article>
+
+      <article class="panel setup-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">기존 시연 공간 복원</div><h2>복구 코드로 복구</h2></div>
+          <span class="step-number">04</span>
+        </div>
+        <p class="panel-copy">이전에 발급된 복구 코드를 입력해 임시 상태를 복구합니다.</p>
+        <label class="field-label" for="restore-code">복구 코드</label>
+        <input id="restore-code" class="text-field code-field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="복구 코드를 여기에 입력" maxlength="256">
+        <button id="recover-button" class="button button-outline full-button" type="button">코드로 복구</button>
+      </article>
+    </section>
+
+    <section class="workspace" aria-labelledby="workspace-heading">
+      <div class="workspace-heading">
+        <div><div class="section-kicker">합성 콘텐츠만 사용</div><h2 id="workspace-heading">시연 항목 편집</h2></div>
+        <div class="synthetic-badge"><span aria-hidden="true">✳</span> 테스트 ID 2개</div>
+      </div>
+      <p class="workspace-lede">항목을 고른 뒤 썸네일 또는 커버를 선택하세요. 이미지는 브라우저 캔버스에서 생성한 합성 PNG이며, 실제 파일 선택 기능은 없습니다.</p>
+
+      <div class="editor-layout">
+        <aside class="video-picker" aria-label="합성 동영상 선택">
+          <button class="video-choice is-selected" type="button" data-video-id="SYNTHETIC01" aria-pressed="true">
+            <span class="video-thumb thumb-one" aria-hidden="true"><span>01</span></span>
+            <span class="video-meta"><strong>합성 동영상 01</strong><small>SYNTHETIC01</small></span>
+            <span class="choice-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="video-choice" type="button" data-video-id="SYNTHETIC02" aria-pressed="false">
+            <span class="video-thumb thumb-two" aria-hidden="true"><span>02</span></span>
+            <span class="video-meta"><strong>합성 동영상 02</strong><small>SYNTHETIC02</small></span>
+            <span class="choice-arrow" aria-hidden="true">↗</span>
+          </button>
+        </aside>
+
+        <div class="editor-panel panel">
+          <div class="active-video-heading">
+            <div><span class="section-kicker">선택 항목</span><h3 id="active-video-name">합성 동영상 01</h3></div>
+            <code id="active-video-id">SYNTHETIC01</code>
+          </div>
+          <div class="slot-switch" role="group" aria-label="편집할 이미지 슬롯">
+            <button class="slot-button is-selected" type="button" data-kind="thumb" aria-pressed="true">썸네일</button>
+            <button class="slot-button" type="button" data-kind="cover" aria-pressed="false">커버 이미지</button>
+          </div>
+
+          <div class="preview-grid">
+            <div class="preview-box">
+              <div class="preview-label"><span>이 기기의 로컬 이미지</span><span class="preview-indicator local-indicator"></span></div>
+              <canvas id="local-preview" width="480" height="270" aria-label="이 기기의 로컬 합성 이미지 미리보기"></canvas>
+              <p id="local-preview-caption" class="preview-caption">아직 로컬 변경이 없습니다</p>
+            </div>
+            <div class="preview-box">
+              <div class="preview-label"><span>동기화된 이미지</span><span class="preview-indicator remote-indicator"></span></div>
+              <canvas id="remote-preview" width="480" height="270" aria-label="동기화된 합성 이미지 미리보기"></canvas>
+              <p id="remote-preview-caption" class="preview-caption">동기화된 이미지가 없습니다</p>
+            </div>
+          </div>
+
+          <div class="edit-actions">
+            <div class="primary-actions">
+              <button id="add-image-button" class="button button-primary" type="button" disabled><span aria-hidden="true">＋</span> 합성 PNG 추가 / 교체</button>
+              <button id="unlink-button" class="button button-quiet" type="button" disabled>슬롯 연결 해제</button>
+            </div>
+            <button id="delete-button" class="button button-danger-quiet" type="button" disabled>시연 항목 삭제</button>
+          </div>
+          <p class="action-hint">추가·교체, 연결 해제, 삭제는 동기화 대기열에 등록됩니다. 삭제는 선택한 합성 항목의 현재 슬롯 작업으로 처리됩니다.</p>
+        </div>
+      </div>
+
+      <section class="conflict-panel panel" aria-labelledby="conflict-heading">
+        <div class="conflict-heading-row">
+          <div><div class="section-kicker">변경 사항 검토</div><h3 id="conflict-heading">충돌 및 대기열</h3></div>
+          <span id="conflict-count" class="count-pill">충돌 0</span>
+        </div>
+        <div id="conflict-list" class="conflict-list"><p class="empty-state">아직 충돌이 없습니다. 동기화 결과가 여기에 표시됩니다.</p></div>
+      </section>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <footer class="footer"><span>LOOPBACK ONLY</span><span>실제 파일 없음 · 계정 없음 · 프로덕션 연결 없음</span></footer>
+  </main>
+</body>
+</html>
