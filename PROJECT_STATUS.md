@@ -1,5 +1,13 @@
 # 디자인 아카이브 현황 | 2026-12-01
 
+## 최신 상태 | 2026-12-01
+
+- [운영 코드 `6fe86f0`](https://github.com/subinan0204/loriano-archive/commit/6fe86f0531fb25e6da0e81c5bfa8cf6c467670af)에 메인 `색상 아카이브` / `디자인 아카이브` 메뉴를 나란히 표시하는 변경이 반영되었다. [디자인 페이지](https://subinan0204.github.io/loriano-archive/design-archive.html) 제목은 `Design Archive`이며 조작 문구는 한국어다. 현재 작업의 저장소 변경은 문서만이다.
+- 원본 Edge에서는 지정 영상 210개와 별도로 미연결 썸네일 211장, 개별 커버 46장을 확인했다. 확정 링크 0건(썸네일 0, 커버 0). 공통 재킷 2장도 원본 Edge 디자인 DB에 남아 있으나 관리에서 제외된다. 재시작 후 개인 DB는 595/2/1.
+- 승인 대기: 기존 246장 제목 일치 후보도 자동 저장하지 않는다. 11장은 사람이 직접 판정(유사 3, 미확인 8). 승인 건만 연결한 후 실제 링크 보존을 확인한다. 현재 연결 저장 검증은 합성 데이터에서만 통과했다.
+
+---
+
 - 기준 커밋 `46368af365ef0963765dfcfc576c8b2fab535fc3`, 이전 구현 `8db4998aa007877369480ba67c6110e88064fd86`. 현재 변경의 배포 확인 및 SHA는 [NEXT_SESSION.md](NEXT_SESSION.md)의 최신 절 참조.
 - 구현: [메인](https://subinan0204.github.io/loriano-archive/) 푸터에 진입 링크만 추가. [디자인 페이지](https://subinan0204.github.io/loriano-archive/design-archive.html)는 지정 재생목록 `PLw0Eei7VXrvLJuQGHTo56dq0bGX9cKhy-`의 공개 스냅샷만 이용. 기존 이미지 등록·교체·삭제·확대·연결 해제·검색·필터는 재사용하고 자동 확인·실패 보존 추가. 개인 DB를 영상 목록에 전혀 사용하지 않음.
 - 확인된 공개 스냅샷: 210개, 고유 ID 210개, 2026-12-01 09:17:07.485 KST. 수량은 고정값이 아니다. 현재 서버는 일일 갱신이며 실시간 YouTube 동기화는 아니다.

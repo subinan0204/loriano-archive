@@ -27,3 +27,8 @@
 ## UI·검토 배포
 
 기존 main 루트 GitHub Pages에 디자인 독립 파일만 반영한다. 파일: `design-archive.html`, `design-archive.js`, `design-archive-store.js`, 추가 `design-archive-polish.css`, `design-archive-review.js`, `design-archive-brand.js`. 기존 CSS와 지정 재생목록 모듈·메인·Worker·KV·기존 메뉴/플레이어는 그대로. 브랜드는 이미 공개된 메인 HTML의 기존 이미지만 점진적으로 표시하며 새 이미지를 업로드하지 않는다. 배포 후 원본 Edge에서 이전 버전이 보일 경우 Ctrl+F5. 운영 SHA/검증은 NEXT_SESSION 참조.
+
+## 운영 메뉴 인수인계 | 2026-12-01
+
+- [운영 코드 커밋 `6fe86f0`](https://github.com/subinan0204/loriano-archive/commit/6fe86f0531fb25e6da0e81c5bfa8cf6c467670af) / [Pages #59 성공](https://github.com/subinan0204/loriano-archive/actions/runs/46589223008). 주요 운영 응답 9개(`index.html`, 디자인 HTML 및 관련 JS/CSS 7개)를 해당 커밋과 본문 대조했다. [메인](https://subinan0204.github.io/loriano-archive/)의 기존 색상 링크와 새 디자인 메뉴 목적지 이동을 확인했다. [디자인 운영](https://subinan0204.github.io/loriano-archive/design-archive.html) 제목 `Design Archive` 및 한국어 조작 문구 확인.
+- 이번 세션은 문서 6개만 갱신한다. Worker/KV 재배포, 설정, 색상 아카이브, 서비스워커·플레이어는 변경하지 않았다. 운영 공개 GET은 지정 재생목록 210개/정상 응답. 스냅샷 시각 2026-12-01 09:17:07.485 KST는 마지막 표시 데이터 시각이며 이번 테스트 시각과 다르다. 격리 211개/오류 시험은 실제 YouTube 목록을 바꾸지 않았다.
