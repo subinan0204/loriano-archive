@@ -1,5 +1,11 @@
 # 디자인 아카이브 현황 | 2026-12-01
 
+## 최신 UI 및 동기화 인수인계 | 2026-12-01
+
+상태 박스 제거가 [UI 12b2283](https://github.com/subinan0204/loriano-archive/commit/12b2283977a5e20c0012afe3fa30c564b5f8ee8f)와 [Pages #61](https://github.com/subinan0204/loriano-archive/actions/runs/46593857116)에 반영됐다. 운영 1440/390px에서 상태 박스·내부 표시 없음, 검색·미등록 필터·매칭 검토·보관 메뉴 정상 접근. 운영판 Edge InPrivate 합성 이미지 등록, 승인 취소·연결, 확대, 연결 포함 백업 생성 및 기존 데이터가 있으면 복구 비활성 확인. 기기 간 동기화는 [설계](DESIGN_SYNC_PLAN.md)만 완료했고 새 서비스·저장소·과금 및 실제 기기 검증은 없다. 기존 PC의 ‘사명’ 링크 2건은 앞선 읽기 전용 실측이며 이번 작업에서 변경하지 않았다.
+
+---
+
 ## 최신 상태 | 2026-12-01
 
 - [운영 코드 `6fe86f0`](https://github.com/subinan0204/loriano-archive/commit/6fe86f0531fb25e6da0e81c5bfa8cf6c467670af)에 메인 `색상 아카이브` / `디자인 아카이브` 메뉴를 나란히 표시하는 변경이 반영되었다. [디자인 페이지](https://subinan0204.github.io/loriano-archive/design-archive.html) 제목은 `Design Archive`이며 조작 문구는 한국어다. 현재 작업의 저장소 변경은 문서만이다.

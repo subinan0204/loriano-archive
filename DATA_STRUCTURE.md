@@ -1,5 +1,11 @@
 # 디자인 아카이브 데이터 구조
 
+## 최신 UI 및 동기화 인수인계 | 2026-12-01
+
+[UI 12b2283](https://github.com/subinan0204/loriano-archive/commit/12b2283977a5e20c0012afe3fa30c564b5f8ee8f)는 데이터 스키마와 저장 모듈을 바꾸지 않는다. 상태 박스를 제거해도 지정 재생목록 캐시와 IndexedDB 이미지·링크는 계속 분리된다. 두 인증 기기가 공유하게 만드는 [별도 저장소 스키마 설계](DESIGN_SYNC_PLAN.md)는 미구현이며 기존 Worker/KV·개인 DB를 재사용하지 않는다.
+
+---
+
 ## 유일한 영상 원본
 
 - YouTube 재생목록 `PLw0Eei7VXrvLJuQGHTo56dq0bGX9cKhy-`의 [공개 GET 스냅샷](https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist)만 사용한다. 개인 595개, 다른 목록, 공개 채널 카탈로그 및 고정 재생 큐를 사용하지 않는다.

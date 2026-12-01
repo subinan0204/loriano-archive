@@ -1,5 +1,11 @@
 # 배포와 검증
 
+## 최신 UI 및 동기화 인수인계 | 2026-12-01
+
+[UI 12b2283](https://github.com/subinan0204/loriano-archive/commit/12b2283977a5e20c0012afe3fa30c564b5f8ee8f) · [Pages #61 성공](https://github.com/subinan0204/loriano-archive/actions/runs/46593857116). 변경 소스는 디자인 HTML, JS, 보강 CSS 3개. 기존 두 Worker 소스, 설정, 서비스워커, 메인 및 디자인 저장·재생목록 모듈 동일. 공개 GET 지정 210개, UI 운영 응답 검증. 별도 동기화 서비스나 보안 설정은 배포하지 않았다.
+
+---
+
 ## 운영 구성
 - 앱: https://subinan0204.github.io/loriano-archive/ . 현재 동작 코드 커밋 [72ac3a8](https://github.com/subinan0204/loriano-archive/commit/72ac3a833fc1e37e3e4c53ea26a14b195a7b3777), GitHub Pages 배포 8185504104 [실행](https://github.com/subinan0204/loriano-archive/actions/runs/46569976160/job/142378582988), 12:38:59 KST 확인. 이후 문서 전용 커밋은 앱 코드와 구분.
 - Worker `loriano-playlist-sync`, 현 핫픽스 버전 `cbd94617`, KV `loriano-playlist-catalog` (바인딩 `PLAYLIST_KV`). Secret 이름은 `YOUTUBE_API_KEY`와 `ADMIN_TOKEN`; 값은 문서나 클라이언트에 금지. 기존 호환 날짜 2026-11-15 및 플래그는 수정하지 않음.
