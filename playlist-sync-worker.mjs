@@ -292,7 +292,7 @@ async function youtubeProxy(request, env, endpoint) {
 async function handleFetch(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (url.pathname === '/archive-catalog.json' || url.pathname === '/api/archive/sync') {
+  if (url.pathname === '/archive-catalog.json' || url.pathname === '/api/archive/sync' || url.pathname === '/api/archive/aspect-status') {
     const archive = await archiveCatalogHttp(request, env);
     if (archive) return archive;
     return reply(405, { error: 'Method not allowed' });

@@ -12,7 +12,7 @@ function validate(value){
  for(const v of value.videos){
   if(!v||!idOk(v.id)||ids.has(v.id)||v.sample!==false||typeof v.title!=='string'||!v.title||typeof v.description!=='string'||!dateOk(v.publishedAt)||!dateOk(v.statsUpdatedAt)||!Array.isArray(v.tags)||!v.tags.every(t=>typeof t==='string')||!['duration','views','likes','comments'].every(k=>Number.isSafeInteger(v[k])&&v[k]>=0))throw Error('Invalid public video row');
   const url=new URL(v.thumbnail);if(url.protocol!=='https:'||url.hostname!=='i.ytimg.com'||!url.pathname.startsWith('/vi/'+v.id+'/')||url.username||url.password)throw Error('Invalid thumbnail');
-  if(v.aspectEvidence!==null&&!proof(v.aspectEvidence))throw Error('Invalid aspect evidence');
+  if(!proof(v.aspectEvidence))throw Error('Missing or invalid public aspect evidence');
   ids.add(v.id);
  }
  return Object.freeze({value,ids});

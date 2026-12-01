@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T01:04:34.319Z",
+  "updatedAt": "2026-12-01T01:26:42.495Z",
   "channel": {
     "id": "UCusi43_1xufJnixaugM4_Ng",
     "title": "Loriano 로리아노",
@@ -32,7 +32,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:15.433Z"
+      }
     },
     {
       "id": "USrBd8i7AJg",
@@ -55,7 +60,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:15.040Z"
+      }
     },
     {
       "id": "NQbqJZBW4HM",
@@ -84,7 +94,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:15.106Z"
+      }
     },
     {
       "id": "hDR25NTNcdw",
@@ -107,7 +122,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:14.950Z"
+      }
     },
     {
       "id": "H43ZCqN52tg",
@@ -150,7 +170,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:16.782Z"
+      }
     },
     {
       "id": "y7IPgtTZbVw",
@@ -173,7 +198,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:16.460Z"
+      }
     },
     {
       "id": "2L4Moy6uwBk",
@@ -195,7 +225,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:16.319Z"
+      }
     },
     {
       "id": "hY3lI_b1yX8",
@@ -217,7 +252,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:16.106Z"
+      }
     },
     {
       "id": "t3t8gLm0XTs",
@@ -240,7 +280,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:17.946Z"
+      }
     },
     {
       "id": "6wBr6MjOWPE",
@@ -269,7 +314,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:17.800Z"
+      }
     },
     {
       "id": "Nujxu_aUkVk",
@@ -292,7 +342,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:17.702Z"
+      }
     },
     {
       "id": "WSl2XhiTioU",
@@ -314,7 +369,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:17.351Z"
+      }
     },
     {
       "id": "Cr2DqVIhh-I",
@@ -337,7 +397,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:19.127Z"
+      }
     },
     {
       "id": "OsbzWEo11Ss",
@@ -360,7 +425,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:19.308Z"
+      }
     },
     {
       "id": "x8_mUa-K9Ck",
@@ -382,7 +452,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:18.934Z"
+      }
     },
     {
       "id": "mq1lk0uTm0s",
@@ -404,7 +479,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:18.505Z"
+      }
     },
     {
       "id": "1zYk3516rEA",
@@ -426,7 +506,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1920,
+        "height": 1080,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:24:51.921Z"
+      }
     },
     {
       "id": "tfYSAdIo-ps",
@@ -450,7 +535,12 @@
       ],
       "sample": false,
       "statsUpdatedAt": "2026-12-01T01:04:34.319Z",
-      "aspectEvidence": null
+      "aspectEvidence": {
+        "width": 1080,
+        "height": 1920,
+        "source": "YouTube playback stream dimensions (video ID verified)",
+        "observedAt": "2026-12-01T01:23:21.206Z"
+      }
     },
     {
       "id": "Nvh_MkUTjCc",

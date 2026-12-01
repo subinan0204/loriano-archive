@@ -1,7 +1,7 @@
 // Self-contained offline shell. Cache ownership is isolated by registration scope.
 const scopeURL = new URL(self.registration.scope);
 const CACHE_PREFIX = 'loriano-archive-app:' + scopeURL.href + ':';
-const CACHE = CACHE_PREFIX + 'v9-public-catalog';
+const CACHE = CACHE_PREFIX + 'v10-classified-public-catalog';
 const offlineFallbackPage = new URL('index.html', scopeURL).href;
 const assetVersions = new Map([
   ['mini-player.css', '?v=8'],
@@ -9,7 +9,7 @@ const assetVersions = new Map([
   ['mini-player-queue.js', '?v=6'],
   ['mini-player.js', '?v=8'],
   ['archive-policy.js', '?v=7'],
-  ['archive-catalog-core.js', '?v=1'],
+  ['archive-catalog-core.js', '?v=2'],
   ['archive-catalog-client.js', '?v=1'],
   ['archive-catalog.json', ''],
   ['aspect-evidence.json', ''],
