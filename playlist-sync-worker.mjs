@@ -1,3 +1,4 @@
+// The catalog module keeps redirects blocked with manual response validation for the pinned Workers runtime.
 import {archiveCatalogHttp,runArchiveRefresh} from './archive-catalog-worker.mjs';
 const PLAYLIST_ID = 'PLw0Eei7VXrvLJuQGHTo56dq0bGX9cKhy-';
 const SNAPSHOT_KEY = 'playlist:snapshot:v1';

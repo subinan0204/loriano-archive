@@ -23,7 +23,7 @@ async function youtube(env,resource,params,request=fetch){
  const url=new URL(resource,apiOrigin);
  for(const [k,v] of Object.entries(params))if(v)url.searchParams.set(k,v);
  url.searchParams.set('key',env.YOUTUBE_API_KEY);
- const r=await request(url,{signal:AbortSignal.timeout(4500),redirect:'error'});
+ const r=await request(url,{signal:AbortSignal.timeout(4500),redirect:'manual'});
  if(!r.ok)throw Error('YouTube refresh request failed');
  const body=await r.json();if(body.error||!Array.isArray(body.items))throw Error('Invalid YouTube refresh response');
  return body;
@@ -32,10 +32,10 @@ async function youtube(env,resource,params,request=fetch){
 async function ownerProofs(env,ids,when,request){
  const result=new Map();if(!ids.length||!env.OWNER_YOUTUBE_CLIENT_ID||!env.OWNER_YOUTUBE_CLIENT_SECRET||!env.OWNER_YOUTUBE_REFRESH_TOKEN)return result;
  try{
-  const reply=await request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.OWNER_YOUTUBE_CLIENT_ID,client_secret:env.OWNER_YOUTUBE_CLIENT_SECRET,refresh_token:env.OWNER_YOUTUBE_REFRESH_TOKEN,grant_type:'refresh_token'}),signal:AbortSignal.timeout(4500),redirect:'error'});
+  const reply=await request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.OWNER_YOUTUBE_CLIENT_ID,client_secret:env.OWNER_YOUTUBE_CLIENT_SECRET,refresh_token:env.OWNER_YOUTUBE_REFRESH_TOKEN,grant_type:'refresh_token'}),signal:AbortSignal.timeout(4500),redirect:'manual'});
   if(!reply.ok)return result;const {access_token:token}=await reply.json();if(typeof token!=='string'||!token)return result;
   const url=new URL('videos',apiOrigin);url.searchParams.set('part','fileDetails');url.searchParams.set('id',ids.slice(0,50).join(','));
-  const response=await request(url,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(4500),redirect:'error'});if(!response.ok)return result;
+  const response=await request(url,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(4500),redirect:'manual'});if(!response.ok)return result;
   const body=await response.json();if(!Array.isArray(body.items))return result;
   for(const row of body.items){
    if(!ids.includes(row?.id))continue;
@@ -86,7 +86,7 @@ async function embedProofs(env,ids,when,request){
 async function publicStreamProof(id,when,request,stage){
  let reason='request';
  try{
-  const signal=AbortSignal.timeout(4500),r=await request('https://www.youtube.com/watch?v='+id,{signal,redirect:'error',headers:{Accept:'text/html'}});
+  const signal=AbortSignal.timeout(4500),r=await request('https://www.youtube.com/watch?v='+id,{signal,redirect:'manual',headers:{Accept:'text/html'}});
   reason='http';if(!r.ok||!/^text\/html(?:;|$)/i.test(r.headers.get('content-type')||''))return null;
   reason='size';if(Number(r.headers.get('content-length'))>4*1024*1024||!r.body)return null;
   const reader=r.body.getReader(),decoder=new TextDecoder();let length=0,html='';
