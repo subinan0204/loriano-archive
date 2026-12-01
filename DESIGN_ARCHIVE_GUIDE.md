@@ -1,3 +1,5 @@
+> **이 문서의 본문은 이전 구현 기록입니다.** 현재 영상은 지정 재생목록만 사용하고 공통 재킷은 관리하지 않습니다. 최신 사용/데이터 기준은 [프로젝트 현황](PROJECT_STATUS.md), [데이터 구조](DATA_STRUCTURE.md), [인수인계](NEXT_SESSION.md)를 따르세요.
+
 # 디자인 아카이브 사용 안내
 
 직접 열기: <https://subinan0204.github.io/loriano-archive/design-archive.html>. 기존 메인 메뉴와 색상 아카이브는 변경하지 않았습니다. 편하게 열려면 직접 주소를 즐겨찾기하세요.

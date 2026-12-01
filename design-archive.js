@@ -1,9 +1,10 @@
-import {openDesign, readPersonal, readDesign, normalizeVideos, searchVideos, keyFor, titleKey, prepareAsset, addAsset, linkAsset, unlinkAsset, deleteUnlinked, makeBackup, restoreEmpty} from './design-archive-store.js';
+import {openDesign, readDesign, searchVideos, keyFor, titleKey, prepareAsset, addAsset, linkAsset, unlinkAsset, deleteUnlinked, makeBackup, restoreEmpty} from './design-archive-store.js';
+import {fetchPlaylist, readCachedPlaylist, saveCachedPlaylist, playlistVideos} from './design-archive-playlist.js';
 
 const $ = id => document.getElementById(id);
-const names = {thumb: '로컬 썸네일', cover: '커버아트', common: '공통 재킷'};
-const sections = ['videos','library','common'];
-const state = {db: null, videos: [], source: 'none', assets: new Map(), links: new Map(), busy: false, tab: 'videos', pages: {videos: 0, library: 0, common: 0}, urls: [], upload: null, match: null};
+const names = {thumb: '로컬 썸네일', cover: '커버아트'};
+const sections = ['videos','library'];
+const state = {db: null, videos: [], snapshot: null, refreshing: false, refreshedAt: 0, assets: new Map(), links: new Map(), busy: false, tab: 'videos', pages: {videos: 0, library: 0}, urls: [], upload: null, match: null};
 const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel('loriano-design-archive-v1') : null;
 const dateLabel = v => /^\d{4}-\d\d-\d\d/.test(v.date) ? v.date.slice(0,10) : '';
 function node(tag, className, content) {
@@ -20,14 +21,16 @@ function button(label, action, options = {}) {
   el.addEventListener('click', action);
   return el;
 }
-const controls = ['persist','export','restore','import-thumb','import-cover','import-common'];
+const controls = ['persist','export','restore','import-thumb','import-cover'];
 const canWrite = () => state.db && !state.busy;
-const canLink = () => canWrite() && state.source === 'personal';
+const canLink = () => canWrite() && Boolean(state.snapshot);
+const hasVideo = id => state.videos.some(v => v.id === id);
+function requireVideo(id) { if (!hasVideo(id)) throw new Error('지정 재생목록에 더 이상 없는 영상입니다. 연결은 바뀌지 않았습니다.'); }
 function notice(text, error = false) { $('status').classList.toggle('error', error); $('status').textContent = text; }
 function explain(error) { return error?.name === 'QuotaExceededError' ? '이 브라우저의 저장 공간이 부족합니다. 기존 자료는 유지됩니다.' : error?.message || '작업을 마치지 못했습니다.'; }
 async function load() {
   const {assets, links} = await readDesign(state.db);
-  state.assets = new Map(assets.map(a => [a.id,a]));
+  state.assets = new Map(assets.filter(a => a.kind === 'thumb' || a.kind === 'cover').map(a => [a.id,a]));
   state.links = new Map(links.map(l => [l.key,l]));
 }
 async function work(message, action) {
@@ -85,6 +88,7 @@ $('files').addEventListener('change', () => {
   work('복사본을 확인하고 저장 중…', async () => {
     if (video) {
       const asset = await prepareAsset(files[0], kind);
+      requireVideo(video.id);
       await linkAsset(state.db, video.id, kind, expected, {asset});
       return expected ? '교체했습니다. 이전 복사본은 미연결 이미지에 남아 있습니다.' : '이미지 복사본을 등록하고 영상에 연결했습니다.';
     }
@@ -100,7 +104,7 @@ $('files').addEventListener('change', () => {
 });
 function connectionButtons(v, kind, asset, key) {
   const box = node('div','actions');
-  if (state.source !== 'personal') return box;
+  if (!state.snapshot) return box;
   const name = names[kind];
   box.append(button(asset ? '교체' : '등록', () => choose(kind, v), {label: `${name} ${asset ? '교체' : '등록'}`, disabled: !canLink()}));
   if (asset) {
@@ -118,7 +122,7 @@ function videoCard(v) {
   card.append(node('h3',null,v.title), node('p','context',[v.number ? `#${v.number}` : '번호 미확인',dateLabel(v),`YouTube ID: ${v.id}`].filter(Boolean).join(' · ')));
   const pair = node('div','pair');
   for (const kind of ['thumb','cover']) {
-    const key = keyFor(v.id,kind), asset = state.source === 'personal' ? state.assets.get(state.links.get(key)?.assetId) : undefined;
+    const key = keyFor(v.id,kind), asset = state.assets.get(state.links.get(key)?.assetId);
     const slot = node('div','slot');
     const heading = kind === 'thumb' ? 'YouTube 썸네일' : names[kind];
     const caption = node('h4',null,heading);
@@ -144,7 +148,7 @@ function videoCard(v) {
   card.append(pair); return card;
 }
 function suggestions(asset) {
-  const stem = asset.name.replace(/\.[^.]+$/, '');
+  const stem = asset.name.replace(/\.[^.]+$/, '').replace(/(?:[ _-]+)(?:썸네일|커버아트)\s*$/u, '').trim();
   const number = stem.match(/^\s*\[?(?:#|no\.?\s*)?(\d{1,4})(?:\s*번|\s*\]|[.\s_-]|$)/i)?.[1];
   const normalized = titleKey(stem.replace(/^\s*\[?(?:#|no\.?\s*)?\d{1,4}(?:\s*번|\s*\]|[.\s_-])+\s*/i,''));
   const matchesTitle = state.videos.filter(v => titleKey(v.title) === normalized);
@@ -152,6 +156,10 @@ function suggestions(asset) {
   const choices = new Map();
   for (const v of matchesTitle) choices.set(v.id,{v,reason: matchesTitle.length === 1 ? '파일명 제목 일치' : '동일 제목 후보'});
   for (const v of matchesNumber) choices.set(v.id,{v,reason: choices.has(v.id) ? '파일명 제목·번호 후보' : '파일명 번호 후보'});
+  if (!choices.size && normalized.length >= 4) for (const v of state.videos) {
+    const t = titleKey(v.title);
+    if (t.startsWith(normalized + '(') || t.startsWith(normalized + ' (') || normalized.startsWith(t + '(') || normalized.startsWith(t + ' (')) choices.set(v.id,{v,reason:'유사 제목 후보'});
+  }
   return [...choices.values()];
 }
 function openMatch(asset) {
@@ -167,11 +175,11 @@ function showMatches() {
   const entries = q ? searchVideos(state.videos,q).map(v => ({v, reason: hints.find(h => h.v.id === v.id)?.reason})) : hints;
   $('match-count').textContent = entries.length ? `${entries.length}개${entries.length > 40 ? ' 중 처음 40개만 표시. 검색어를 좁혀 주세요.' : ' 표시'}` : '후보가 없습니다. 제목 또는 번호를 입력해 직접 찾을 수 있습니다.';
   $('match-list').replaceChildren(...entries.slice(0,40).map(({v,reason}) => button([v.title,v.number ? `#${v.number}` : '',dateLabel(v),v.id,reason].filter(Boolean).join(' · '), async () => {
-    if (!canLink()) return;
+    if (!canLink() || !hasVideo(v.id)) return;
     const expected = state.links.get(keyFor(v.id,a.kind))?.assetId ?? null;
     $('match').close();
     if (!(await ask(expected ? '기존 연결 교체' : '영상에 연결', `${a.name} → ${v.title} (${v.id})${expected ? '\n이전에 연결된 복사본은 미연결 이미지로 이동합니다.' : ''}`))) return;
-    work('연결 중…', async () => { await linkAsset(state.db,v.id,a.kind,expected,{assetId:a.id}); return '확인한 영상에 복사본을 연결했습니다.'; });
+    work('연결 중…', async () => { requireVideo(v.id); await linkAsset(state.db,v.id,a.kind,expected,{assetId:a.id}); return '확인한 영상에 복사본을 연결했습니다.'; });
   })));
 }
 $('match-search').addEventListener('input', showMatches);
@@ -179,7 +187,7 @@ function assetCard(asset) {
   const card = node('article','card'), actions = node('div','actions');
   card.append(node('h3',null,asset.name), node('p','context',names[asset.kind]));
   const image = media(asset.name,asset.kind,asset); image.classList.add('library-media'); card.append(image);
-  if (asset.kind !== 'common') actions.append(button('영상에 연결', () => openMatch(asset), {disabled: !canLink()}));
+  actions.append(button('영상에 연결', () => openMatch(asset), {disabled: !canLink()}));
   actions.append(button('복사본 삭제', async () => {
     if (await ask('등록 복사본 삭제', `${asset.name}의 보관함 복사본을 삭제합니다. 디스크의 원본은 지우지 않습니다.`)) work('복사본 삭제 중…', async () => { await deleteUnlinked(state.db,asset.id); return '등록 복사본을 삭제했습니다.'; });
   }, {disabled: !canWrite()}));
@@ -198,7 +206,7 @@ function pageCards(tab, rows, draw, gridId, countId, pagesId, total) {
 function render() {
   for (const url of state.urls) URL.revokeObjectURL(url);
   state.urls = [];
-  const tabs = ['tab-videos','tab-library','tab-common'];
+  const tabs = ['tab-videos','tab-library'];
   sections.forEach((id,i) => { $(id).hidden = id !== state.tab; $(tabs[i]).setAttribute('aria-pressed',String(id === state.tab)); });
   for (const id of controls) $(id).disabled = !canWrite();
   if (canWrite()) {
@@ -208,37 +216,54 @@ function render() {
   }
   if (state.tab === 'videos') {
     const filter = $('filter').value;
-    const registered = (v,kind) => state.source === 'personal' && state.links.has(keyFor(v.id,kind));
+    const registered = (v,kind) => state.assets.has(state.links.get(keyFor(v.id,kind))?.assetId);
     const rows = searchVideos(state.videos,$('search').value).filter(v => filter === 'all' || (filter === 'both' ? registered(v,'thumb') && registered(v,'cover') : !registered(v,filter)));
     pageCards('videos',rows,videoCard,'video-grid','video-count','video-pages',state.videos.length);
   } else {
     const tab = state.tab;
     const linked = new Set([...state.links.values()].map(l => l.assetId));
-    const all = [...state.assets.values()].filter(a => tab === 'common' ? a.kind === 'common' : a.kind !== 'common' && !linked.has(a.id));
+    const all = [...state.assets.values()].filter(a => !linked.has(a.id));
     all.sort((a,b) => b.added-a.added || a.name.localeCompare(b.name, 'ko'));
-    const rows = tab === 'library' ? all.filter(a => titleKey(a.name).includes(titleKey($('file-search').value))) : all;
+    const rows = all.filter(a => titleKey(a.name).includes(titleKey($('file-search').value)));
     pageCards(tab,rows,assetCard,`${tab}-grid`,`${tab}-count`,`${tab}-pages`,all.length);
   }
   for (const part of sections.filter(s => s !== state.tab)) $(`${part === 'videos' ? 'video' : part}-grid`).replaceChildren();
 }
-for (const [id,tab] of [['tab-videos','videos'],['tab-library','library'],['tab-common','common']]) $(id).addEventListener('click', () => {state.tab = tab; render();});
+for (const [id,tab] of [['tab-videos','videos'],['tab-library','library']]) $(id).addEventListener('click', () => {state.tab = tab; render();});
 for (const [id,event,tab] of [['search','input','videos'],['filter','change','videos'],['file-search','input','library']]) $(id).addEventListener(event, () => {state.pages[tab] = 0; render();});
-for (const kind of ['thumb','cover','common']) $(`import-${kind}`).addEventListener('click', () => choose(kind));
-$('preview').addEventListener('click', async () => {
-  if (state.source !== 'none') return;
-  const btn = $('preview'); btn.disabled = true;
+for (const kind of ['thumb','cover']) $(`import-${kind}`).addEventListener('click', () => choose(kind));
+const stampKst = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+function applyPlaylist(next) {
+  if (!next || (state.snapshot && Date.parse(next.updatedAt) <= Date.parse(state.snapshot.updatedAt))) return false;
+  state.snapshot = next; state.videos = playlistVideos(next); return true;
+}
+function sourceStatus(failed = false, cachingFailed = false) {
+  const s = state.snapshot;
+  const source = $('source');
+  if (!s) { source.textContent = failed ? '지정 재생목록을 확인할 수 없습니다. 보존된 목록이 없어 다른 목록으로 대체하지 않습니다.' : '지정 재생목록을 확인 중…'; return; }
+  const parts = ['지정 재생목록 ' + s.count + '개', 'YouTube 동기화 ' + stampKst(s.updatedAt) + ' (한국 시간)'];
+  if (failed) parts.push('요청 실패 · 마지막 정상 목록 유지');
+  else if (Date.now() - Date.parse(s.updatedAt) > 26 * 60 * 60 * 1000) parts.push('서버 갱신 지연 · 확인된 목록 표시');
+  if (cachingFailed) parts.push('브라우저에 목록을 저장하지 못했습니다');
+  source.textContent = parts.join(' · ');
+}
+async function refreshPlaylist() {
+  if (state.refreshing || state.busy || ['decision','match','zoom'].some(id => $(id).open)) return;
+  state.refreshing = true; state.refreshedAt = Date.now(); $('refresh-playlist').disabled = true;
   try {
-    const response = await fetch('./archive-catalog.json', {credentials: 'omit'});
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    if (data.schema !== 1 || !Array.isArray(data.videos)) throw new Error();
-    const rows = normalizeVideos(data.videos);
-    if (!rows.length) throw new Error();
-    state.source = 'preview'; state.videos = rows; btn.hidden = true;
-    $('source').textContent = `공개 배포본 ${rows.length}개 미리보기 · 개인 목록이 아닙니다. 영상 연결은 개인 원본 브라우저에서만 할 수 있습니다.`;
-    render();
-  } catch { notice('공개 미리보기 목록을 불러오지 못했습니다.',true); btn.disabled = false; }
-});
+    const incoming = await fetchPlaylist();
+    let accepted = incoming, cachingFailed = false;
+    try { accepted = saveCachedPlaylist(incoming); } catch { cachingFailed = true; }
+    if (applyPlaylist(accepted)) render();
+    sourceStatus(false, cachingFailed);
+  } catch { if (applyPlaylist(readCachedPlaylist())) render(); sourceStatus(true); }
+  finally { state.refreshing = false; $('refresh-playlist').disabled = false; }
+}
+$('refresh-playlist').addEventListener('click', refreshPlaylist);
+const revisit = () => { if (!document.hidden && Date.now() - state.refreshedAt > 60_000) refreshPlaylist(); };
+document.addEventListener('visibilitychange', revisit);
+window.addEventListener('online', refreshPlaylist);
+setInterval(() => { if (!document.hidden) refreshPlaylist(); }, 5 * 60_000);
 $('persist').addEventListener('click', async () => {
   try { const granted = await navigator.storage.persist(); notice(granted ? '브라우저가 자동 공간 정리에서 이 사이트를 보호합니다. 사이트 데이터 직접 삭제에는 적용되지 않습니다.' : '브라우저가 보존 요청을 허용하지 않았습니다. 로컬 백업을 권장합니다.'); }
   catch (e) { notice(explain(e),true); }
@@ -265,14 +290,8 @@ async function refresh() { if (canWrite()) { try { await load(); if (!state.busy
 if (updates) updates.onmessage = refresh;
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 async function init() {
-  try {
-    state.videos = await readPersonal();
-    if (state.videos.length) {
-      state.source = 'personal';
-      $('source').textContent = `개인 영상 ${state.videos.length}개 · 읽기 전용으로 참조합니다. 번호는 설명에서 확인된 경우만 표시합니다.`;
-    } else $('source').textContent = '현재 브라우저에서 개인 영상 목록을 찾지 못했습니다. 원본을 사용하던 브라우저 프로필에서 다시 열어 주세요.';
-  } catch { $('source').textContent = '현재 브라우저에서 개인 영상 목록을 읽지 못했습니다. 이 작업은 원본을 생성하거나 복구하지 않습니다.'; }
-  $('preview').hidden = state.source !== 'none';
+  applyPlaylist(readCachedPlaylist()); sourceStatus(); render();
+  refreshPlaylist();
   try { state.db = await openDesign(); await load(); }
   catch (e) { state.db?.close(); state.db = null; notice(`디자인 보관함 오류: ${explain(e)}`,true); }
   render();

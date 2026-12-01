@@ -17,3 +17,9 @@
 - 예약 직후 약 1분 동안 이전 스냅샷과 새 스냅샷이 조회 시점별로 섞였다. 13:01:28 이후 서버 직접 GET과 운영 브라우저에서 `current`, 595개/고유 595, 이전 ID 누락 0. 모든 영상의 제목과 화면비 근거 존재. 초기 재시도 중 이전 목록은 잘 유지됨.
 - 운영 PC와 모바일 폭 390에서 ‘지금 동기화’ 성공 문구 `공용 목록을 확인했어요.` 및 `공용 최신 목록` 확인. 현재 브라우저 LocalStorage와 IndexedDB 지문 비교 동일. 다만 실제 개인 원본 프로필의 데이터 확인은 여전히 남아 있다.
 - 별도 공개 랜덤 210개, 09:17:07.485 KST, 배포 전후 내용 동일. 13:30 KST 정기 실행 재발 확인은 13:32:30 KST에 읽기 전용 예약.
+
+## 디자인 아카이브 / 지정 재생목록
+
+- 배포는 기존 메인과 동일한 GitHub Pages main 루트. 메인 푸터에서 [디자인 아카이브](https://subinan0204.github.io/loriano-archive/design-archive.html)로 이동한다. 변경 소스는 `index.html`, `design-archive.html`, `design-archive.js`, `design-archive-store.js`와 새 `design-archive-playlist.js`(합계 5개). 디자인 CSS와 기존 플레이어 및 SW는 변경하지 않는다.
+- 기존 Worker의 공개 [GET /api/playlist](https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist)와 기존 `playlist:snapshot:v1` KV 데이터를 읽기 전용으로 재사용한다. 지정 목록은 매일 09:17 KST에 갱신한다. 30분 Cron은 채널 카탈로그용으로 별개이며 디자인 페이지가 쓰지 않는다. 서버 스냅샷은 0개 또는 이전 대비 20% 초과 감소, 중복·비공개/삭제 자리 표시·유실 등의 이상 응답을 거절하고 이전 정상 데이터를 유지한다. 이런 경우 운영 확인이 필요하며 강제 반영하지 않는다.
+- Pages가 성공한 소스 SHA를 기록하고 운영 코드 바이트 일치, Worker 수량/시각, UI 수량과 순서, PC 및 390px 푸터 이동, 공개 카탈로그 및 기존 컬러 페이지 회귀를 검증한다. 실제 실행은 [NEXT_SESSION.md](NEXT_SESSION.md) 최신 절 참조.

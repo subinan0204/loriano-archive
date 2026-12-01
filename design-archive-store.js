@@ -1,6 +1,5 @@
-export const PERSONAL = 'loriano-archive-v1';
 export const DESIGN = 'loriano-design-archive-v1';
-export const KINDS = ['thumb', 'cover', 'common'];
+export const KINDS = ['thumb', 'cover'];
 const MAX_IMAGE = 25 * 1024 ** 2;
 const MAX_BACKUP = 512 * 1024 ** 2;
 const MAX_HEADER = 2 * 1024 ** 2;
@@ -20,7 +19,7 @@ export function normalizeVideos(rows) {
   for (const v of rows) if (v && isVideoId(v.id) && !v.sample && typeof v.title === 'string' && v.title.trim()) {
     if (!unique.has(v.id)) unique.set(v.id, {id: v.id, title: v.title, number: verifiedNumber(v), date: typeof v.publishedAt === 'string' ? v.publishedAt : '', thumb: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`});
   }
-  return [...unique.values()].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return [...unique.values()];
 }
 export function searchVideos(rows, query) {
   const key = titleKey(query);
@@ -28,30 +27,6 @@ export function searchVideos(rows, query) {
   const n = key.match(/^(?:#|no\.?\s*)?(\d{1,4})(?:번)?$/i)?.[1];
   if (n) return rows.filter(v => v.number === Number(n) || (!key.startsWith('#') && key === n && titleKey(v.title).includes(key)));
   return rows.filter(v => titleKey(v.title).includes(key) || v.id.toLowerCase() === key);
-}
-export async function readPersonal() {
-  if (!globalThis.indexedDB) throw new Error('브라우저 저장소에 접근할 수 없습니다.');
-  if (typeof indexedDB.databases === 'function' && !(await indexedDB.databases()).some(db => db.name === PERSONAL)) return [];
-  const db = await new Promise((resolve, reject) => {
-    let done = false;
-    const finish = (value, error) => { if (done) { value?.close(); return; } done = true; clearTimeout(timer); error ? reject(error) : resolve(value); };
-    const timer = setTimeout(() => finish(null, new Error('개인 목록을 제때 읽지 못했습니다.')), 4000);
-    const req = indexedDB.open(PERSONAL);
-    req.onupgradeneeded = () => { req.transaction.abort(); finish(null); };
-    req.onsuccess = () => finish(req.result);
-    req.onerror = () => finish(null, req.error);
-    req.onblocked = () => finish(null, new Error('다른 탭에서 개인 저장소를 사용 중입니다.'));
-  });
-  if (!db) return [];
-  try {
-    if (!db.objectStoreNames.contains('videos')) throw new Error('개인 영상 저장소 구조가 예상과 다릅니다.');
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction('videos', 'readonly');
-      const request = tx.objectStore('videos').getAll();
-      tx.oncomplete = () => resolve(normalizeVideos(request.result));
-      tx.onabort = () => reject(tx.error || new Error('개인 목록 읽기가 중단됐습니다.'));
-    });
-  } finally { db.close(); }
 }
 export function openDesign() {
   return new Promise((resolve, reject) => {
@@ -142,14 +117,20 @@ export function unlinkAsset(db, key, expected, remove = false) {
 }
 export function deleteUnlinked(db, assetId) {
   return transaction(db, 'readwrite', (assets, links, stop) => {
-    links.index('assetId').getKey(assetId).onsuccess = ({target}) => {
-      if (target.result !== undefined) return stop(changed());
-      assets.delete(assetId);
+    assets.get(assetId).onsuccess = ({target}) => {
+      if (!KINDS.includes(target.result?.kind)) return stop(changed());
+      links.index('assetId').getKey(assetId).onsuccess = ({target}) => {
+        if (target.result !== undefined) return stop(changed());
+        assets.delete(assetId);
+      };
     };
   });
 }
 export async function makeBackup(db) {
-  const {assets, links} = await readDesign(db);
+  const saved = await readDesign(db);
+  const assets = saved.assets.filter(a => KINDS.includes(a.kind));
+  const ids = new Set(assets.map(a => a.id));
+  const links = saved.links.filter(l => ids.has(l.assetId));
   const header = encoder.encode(JSON.stringify({assets: assets.map(({blob, ...a}) => ({...a, size: blob.size})), links}));
   const length = new DataView(new ArrayBuffer(4));
   length.setUint32(0, header.byteLength);
@@ -167,11 +148,14 @@ export async function restoreEmpty(db, file) {
   let meta;
   try { meta = JSON.parse(decoder.decode(await file.slice(12,offset).arrayBuffer())); } catch { throw invalid(); }
   if (!Array.isArray(meta?.assets) || !Array.isArray(meta?.links)) throw invalid();
-  const assets = new Map(), links = new Map(), linked = new Set();
+  const assets = new Map(), links = new Map(), linked = new Set(), parsedIds = new Set();
   for (const a of meta.assets) {
-    if (!a || typeof a.id !== 'string' || !uuidPattern.test(a.id) || assets.has(a.id) || !KINDS.includes(a.kind) || typeof a.name !== 'string' || !a.name || a.name.length > 255 || !Number.isSafeInteger(a.added) || a.added < 0 || !Number.isSafeInteger(a.size) || a.size < 12 || a.size > MAX_IMAGE || offset + a.size > file.size) throw invalid();
-    const blob = await imageBlob(file.slice(offset, offset + a.size));
-    offset += a.size;
+    if (!a || typeof a.id !== 'string' || !uuidPattern.test(a.id) || parsedIds.has(a.id) || (!KINDS.includes(a.kind) && a.kind !== 'common') || typeof a.name !== 'string' || !a.name || a.name.length > 255 || !Number.isSafeInteger(a.added) || a.added < 0 || !Number.isSafeInteger(a.size) || a.size < 12 || a.size > MAX_IMAGE || offset + a.size > file.size) throw invalid();
+    parsedIds.add(a.id);
+    const start = offset; offset += a.size;
+    // A legacy backup can contain common jackets. Do not decode or restore them.
+    if (a.kind === 'common') continue;
+    const blob = await imageBlob(file.slice(start, offset));
     assets.set(a.id, {id: a.id, kind: a.kind, name: a.name, added: a.added, blob});
   }
   if (offset !== file.size) throw invalid();
@@ -181,9 +165,9 @@ export async function restoreEmpty(db, file) {
     linked.add(l.assetId);
   }
   await transaction(db, 'readwrite', (a, l, stop) => {
-    const countA = a.count(), countL = l.count();
+    const existing = a.getAll(), countL = l.count();
     countL.onsuccess = () => {
-      if (countA.result || countL.result) return stop(new Error('이미 데이터가 있는 보관함에는 덮어쓸 수 없습니다.'));
+      if (existing.result.some(item => item.kind !== 'common' || assets.has(item.id)) || countL.result) return stop(new Error('이미 데이터가 있는 보관함에는 덮어쓸 수 없습니다.'));
       for (const item of assets.values()) a.add(item);
       for (const item of links.values()) l.add(item);
     };
