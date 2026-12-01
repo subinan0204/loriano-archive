@@ -5,7 +5,7 @@ import {fetchPlaylist, readCachedPlaylist, saveCachedPlaylist, playlistVideos} f
 const $ = id => document.getElementById(id);
 const names = {thumb: '로컬 썸네일', cover: '커버아트'};
 const sections = ['videos','library','review'];
-const state = {db: null, videos: [], snapshot: null, refreshing: false, refreshedAt: 0, assets: new Map(), links: new Map(), busy: false, tab: 'videos', pages: {videos: 0, library: 0, review: 0}, urls: [], upload: null, match: null, review: null, selected: new Set()};
+const state = {db: null, videos: [], snapshot: null, playlistFailed: false, staleWarning: null, refreshing: false, refreshedAt: 0, assets: new Map(), links: new Map(), busy: false, tab: 'videos', pages: {videos: 0, library: 0, review: 0}, urls: [], upload: null, match: null, review: null, selected: new Set()};
 const updates = typeof BroadcastChannel === 'function' ? new BroadcastChannel('loriano-design-archive-v1') : null;
 const dateLabel = v => /^\d{4}-\d\d-\d\d/.test(v.date) ? v.date.slice(0,10) : '';
 function node(tag, className, content) {
@@ -276,7 +276,11 @@ function render() {
     const filter = $('filter').value;
     const registered = (v,kind) => state.assets.has(state.links.get(keyFor(v.id,kind))?.assetId);
     const rows = searchVideos(state.videos,$('search').value).filter(v => filter === 'all' || (filter === 'both' ? registered(v,'thumb') && registered(v,'cover') : !registered(v,filter)));
-    pageCards('videos',rows,videoCard,'video-grid','video-count','video-pages',state.videos.length);
+    if (state.snapshot) pageCards('videos',rows,videoCard,'video-grid','video-count','video-pages',state.videos.length);
+    else {
+      $('video-grid').replaceChildren(); $('video-pages').replaceChildren();
+      $('video-count').textContent = state.playlistFailed ? '영상을 불러오지 못했습니다. 목록을 다시 불러와 주세요.' : '영상을 불러오는 중입니다.';
+    }
   } else if (state.tab==='review') {
     renderReview();
   } else {
@@ -292,32 +296,35 @@ function render() {
 for (const [id,tab] of [['tab-videos','videos'],['tab-library','library'],['tab-review','review']]) $(id).addEventListener('click', () => {state.tab = tab; render();});
 for (const [id,event,tab] of [['search','input','videos'],['filter','change','videos'],['file-search','input','library'],['review-search','input','review'],['review-filter','change','review']]) $(id).addEventListener(event, () => {state.pages[tab] = 0; render();});
 for (const kind of ['thumb','cover']) $(`import-${kind}`).addEventListener('click', () => choose(kind));
-const stampKst = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 function applyPlaylist(next) {
   if (!next || (state.snapshot && Date.parse(next.updatedAt) <= Date.parse(state.snapshot.updatedAt))) return false;
   state.snapshot = next; state.videos = playlistVideos(next); state.review = null; state.selected.clear(); return true;
 }
-function sourceStatus(failed = false, cachingFailed = false) {
-  const s = state.snapshot;
-  const source = $('source');
-  source.closest('.notice').dataset.state = !s ? (failed?'error':'loading') : failed || Date.now()-Date.parse(s.updatedAt)>26*60*60*1000 ? 'cached' : 'ready';
-  if (!s) { source.textContent = failed ? '지정 재생목록을 확인할 수 없습니다. 보존된 목록이 없어 다른 목록으로 대체하지 않습니다.' : '지정 재생목록을 확인 중…'; return; }
-  const parts = ['지정 재생목록 ' + s.count + '개', 'YouTube 동기화 ' + stampKst(s.updatedAt) + ' (한국 시간)'];
-  if (failed) parts.push('요청 실패 · 마지막 정상 목록 유지');
-  else if (Date.now() - Date.parse(s.updatedAt) > 26 * 60 * 60 * 1000) parts.push('서버 갱신 지연 · 확인된 목록 표시');
-  if (cachingFailed) parts.push('브라우저에 목록을 저장하지 못했습니다');
-  source.textContent = parts.join(' · ');
+function logStalePlaylist() {
+  const stamp = state.snapshot?.updatedAt;
+  if (stamp && Date.now() - Date.parse(stamp) > 26 * 60 * 60 * 1000 && state.staleWarning !== stamp) {
+    state.staleWarning = stamp;
+    console.warn('[Design Archive] Playlist snapshot is stale:', stamp);
+  }
 }
 async function refreshPlaylist() {
   if (state.refreshing || state.busy || ['decision','match','zoom'].some(id => $(id).open)) return;
   state.refreshing = true; state.refreshedAt = Date.now(); $('refresh-playlist').disabled = true;
   try {
     const incoming = await fetchPlaylist();
-    let accepted = incoming, cachingFailed = false;
-    try { accepted = saveCachedPlaylist(incoming); } catch { cachingFailed = true; }
+    let accepted = incoming;
+    try { accepted = saveCachedPlaylist(incoming); }
+    catch (error) { console.warn('[Design Archive] Playlist cache write failed:', error); }
+    state.playlistFailed = false;
     if (applyPlaylist(accepted)) render();
-    sourceStatus(false, cachingFailed);
-  } catch { if (applyPlaylist(readCachedPlaylist())) render(); sourceStatus(true); }
+    logStalePlaylist();
+  } catch (error) {
+    console.warn('[Design Archive] Playlist refresh failed:', error);
+    const changed = applyPlaylist(readCachedPlaylist());
+    state.playlistFailed = !state.snapshot;
+    if (changed || !state.snapshot && state.tab === 'videos') render();
+    logStalePlaylist();
+  }
   finally { state.refreshing = false; $('refresh-playlist').disabled = false; }
 }
 $('refresh-playlist').addEventListener('click', refreshPlaylist);
@@ -351,7 +358,7 @@ async function refresh() { if (canWrite()) { try { await load(); if (!state.busy
 if (updates) updates.onmessage = refresh;
 window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 async function init() {
-  applyPlaylist(readCachedPlaylist()); sourceStatus(); render();
+  applyPlaylist(readCachedPlaylist()); render();
   refreshPlaylist();
   try { state.db = await openDesign(); await load(); }
   catch (e) { state.db?.close(); state.db = null; notice(`디자인 보관함 오류: ${explain(e)}`,true); }

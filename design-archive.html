@@ -9,8 +9,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Design Archive</title>
 <link rel="stylesheet" href="design-archive.css">
-<link rel="stylesheet" href="design-archive-polish.css">
-<script type="module" src="design-archive.js?v=design3"></script>
+<link rel="stylesheet" href="design-archive-polish.css?v=design4">
+<script type="module" src="design-archive.js?v=design4"></script>
 <script type="module" src="design-archive-brand.js"></script>
 </head>
 <body>
@@ -20,14 +20,18 @@
   <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡의 두 가지 얼굴. 지정 재생목록의 썸네일과 커버아트를 나란히 보고 정리합니다.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
 </div></header>
 <main class="wrap" id="content">
-  <section class="notice" data-state="loading" aria-label="영상 출처 및 저장 안내">
-    <div class="info"><span class="tool-label">재생목록 상태</span><p id="source" role="status">지정 재생목록을 확인 중…</p><p class="privacy">이미지는 이 브라우저에만 보관합니다. 기기 간 동기화는 제공하지 않습니다.</p></div>
-    <div class="actions"><button id="refresh-playlist" type="button">재생목록 확인</button><button id="persist" type="button" disabled>브라우저 보존 요청</button><button id="export" type="button" disabled>로컬 백업 저장</button><button id="restore" type="button" disabled>빈 보관함에 백업 복구</button></div>
-  </section>
   <p id="status" class="feedback" role="status" tabindex="-1"></p>
+  <div class="archive-tools">
   <nav class="switch" aria-label="디자인 아카이브 구역"><button type="button" id="tab-videos" aria-controls="videos" aria-pressed="true">영상 디자인</button><button type="button" id="tab-library" aria-controls="library" aria-pressed="false">미연결 이미지</button><button type="button" id="tab-review" aria-controls="review" aria-pressed="false">매칭 검토</button></nav>
+    <details class="storage-tools">
+      <summary>이미지 보관 및 백업</summary>
+      <p>이미지는 이 브라우저에만 보관되며 다른 기기와 자동으로 공유되지 않습니다.</p>
+      <div class="actions"><button id="persist" type="button" disabled>브라우저 보존 요청</button><button id="export" type="button" disabled>로컬 백업 저장</button><button id="restore" type="button" disabled>빈 보관함에 백업 복구</button></div>
+    </details>
+  </div>
   <section id="videos" aria-labelledby="tab-videos">
-    <h2 class="section-title">재생목록 갤러리</h2><p class="section-intro">곡 제목이나 영상 번호로 찾고, 썸네일과 커버아트를 비교해 보세요.</p>
+    <div class="gallery-heading"><h2 class="section-title">재생목록 갤러리</h2><button id="refresh-playlist" type="button">목록 다시 불러오기</button></div>
+    <p class="section-intro">곡 제목이나 영상 번호로 찾고, 썸네일과 커버아트를 비교해 보세요.</p>
     <div class="toolbar"><label>찬양 제목 또는 영상 번호 <input type="search" id="search" maxlength="150" placeholder="예: 거룩한 성 또는 #210"></label><label>표시 범위 <select id="filter"><option value="all">전체 영상</option><option value="cover">커버아트 미등록</option><option value="thumb">로컬 썸네일 미등록</option><option value="both">두 이미지 모두 등록</option></select></label></div>
     <p class="context" id="video-count" aria-live="polite"></p><div class="grid" id="video-grid"></div><div id="video-pages" class="pagination"></div>
   </section>
