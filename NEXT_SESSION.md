@@ -24,3 +24,16 @@
 - 13:32:58.903 KST 공개 카탈로그 GET: HTTP 200, `X-Loriano-Catalog-State: current`, `updatedAt=2026-12-01T04:30:32.681Z` (13:30:32.681 KST). 13:30 기준 충족. `total` 595, 응답 595, 고유 ID 595. 원본 seed `05d40a2` 대비 누락 0·추가 0. 첫 조회 성공으로 재시도 없음.
 - 13:32:58.571 KST 별도 GET `/api/playlist`: HTTP 200, `count`와 응답 항목 모두 210개. 카탈로그 595개와 별개인 공개 운영 기준만 확인.
 - 이번 실행은 공개 GET의 READ 검증만 수행했다. 앱 화면·개인 원본 프로필·개인 저장소의 READ/WRITE, 관리자 POST, Worker/KV 직접 검증은 이번 범위가 아니다. 공개 응답에서 새 스냅샷이 서빙된 것은 확인했지만 내부 저장 경로나 앱 WRITE를 별도 검증한 것은 아니다.
+
+
+## 디자인 아카이브 구현 인수인계 | 2026-12-01
+
+> 위 내용은 이전 세션의 운영 기록입니다. 디자인 구현·원본 조사 최신 상태는 이 절이 우선합니다.
+
+- 기준 main 및 Pages: `3a4473534b5cf1f1236c34836087d5dba3b4dfdd` / [Pages #52](https://github.com/subinan0204/loriano-archive/actions/runs/46576684366). 기존 메인/컬러/Worker/KV 파일을 바꾸지 않고 독립 디자인 페이지 추가.
+- 신규 코드: `design-archive.html` (직접 진입), `design-archive.css` (하늘빛·분홍·건반 장식과 반응형), `design-archive.js` (UI 및 수동 매칭), `design-archive-store.js` (개인 영상 읽기 전용, 독립 이미지 및 매핑 저장·백업). 기존 메뉴에 링크를 추가하지 않아 [직접 주소](https://subinan0204.github.io/loriano-archive/design-archive.html)를 사용한다.
+- 구체 문서: [사용](DESIGN_ARCHIVE_GUIDE.md) · [구조](DESIGN_ARCHIVE_ARCHITECTURE.md) · [데이터](DESIGN_ARCHIVE_DATA.md) · [배포](DESIGN_ARCHIVE_DEPLOYMENT.md) · [테스트](DESIGN_ARCHIVE_TEST_REPORT.md). 이전 [DESIGN_ARCHIVE.md](DESIGN_ARCHIVE.md) 등 원문 보존.
+- 확인: 합성 데이터에서 등록·교체·검색·확대·미등록·연결 해제·삭제·중복 후보/취소·공통 재킷 2장 분리, 탭 재접속, 백업 왕복, 1440/390px, 개인 합성 레코드 보존. 운영 검증 기록은 후속 배포 확인 절 참조.
+- 원본: 사용자 보고의 Edge 원본 개인 DB 595 / 2 / 1. 현재 연결 프로필의 실측은 0 / 0 / 0으로 원본이 아님. 이미지 원본 폴더는 읽기 전용으로 썸네일 211·개별 커버 46·공통 PNG 2 재확인, 실제 등록 및 매칭 0. 참고 채널아트·프로필 원본과 실제 이미지 모두 공개 배포에 포함하지 않음.
+- 다음 시작: **원본 Edge 프로필에서 직접 주소를 열어 개인 영상 수부터 확인**. 로컬 등록 승인/의사 확인 후 썸네일 211·커버 46·공통 2를 유형별로 복사 등록하고, 모호한 후보는 남긴다. 실제 원본 데이터로 동작 및 브라우저 완전 재시작 후 보존을 확인하고 로컬 백업을 비공개 위치에 보관한다. 종료 전 원본 개인 DB 개수는 읽기 전용 비교만 한다.
+- 정책/승인: 이 구현은 기기별 저장이며 무기한·기기 간 자동 동기화 보장은 아님. R2/D1, 요금, 인증·보안 정책·권한 변경, 외부 원본 업로드는 사전 승인 및 인증 실증 없이는 금지. 개인 DB 초기화·복원, 공개 GitHub 이미지 업로드, 기존 기능/메뉴/색상/Worker/KV 임의 변경은 금지.
