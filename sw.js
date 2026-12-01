@@ -1,14 +1,17 @@
 // Self-contained offline shell. Cache ownership is isolated by registration scope.
 const scopeURL = new URL(self.registration.scope);
 const CACHE_PREFIX = 'loriano-archive-app:' + scopeURL.href + ':';
-const CACHE = CACHE_PREFIX + 'v8-stable-topbar';
+const CACHE = CACHE_PREFIX + 'v9-public-catalog';
 const offlineFallbackPage = new URL('index.html', scopeURL).href;
 const assetVersions = new Map([
   ['mini-player.css', '?v=8'],
   ['mini-player-catalog.js', '?v=7'],
   ['mini-player-queue.js', '?v=6'],
   ['mini-player.js', '?v=8'],
-  ['archive-policy.js', ''],
+  ['archive-policy.js', '?v=7'],
+  ['archive-catalog-core.js', '?v=1'],
+  ['archive-catalog-client.js', '?v=1'],
+  ['archive-catalog.json', ''],
   ['aspect-evidence.json', ''],
   ['manifest.json', ''],
   ['icon-192.png', ''],
@@ -35,12 +38,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    // Never delete unscoped legacy caches: their ownership cannot be established.
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-        .map(key => caches.delete(key)));
-    } catch (_) { /* Storage failures must not prevent network-only operation. */ }
+    // Preserve earlier caches; personal stores and previous offline records are not pruned.
     try {
       if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
     } catch (_) { /* Navigation preload is optional. */ }

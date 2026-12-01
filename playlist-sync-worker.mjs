@@ -1,3 +1,4 @@
+import {archiveCatalogHttp,runArchiveRefresh} from './archive-catalog-worker.mjs';
 const PLAYLIST_ID = 'PLw0Eei7VXrvLJuQGHTo56dq0bGX9cKhy-';
 const SNAPSHOT_KEY = 'playlist:snapshot:v1';
 const ALLOWED_ORIGIN = 'https://subinan0204.github.io';
@@ -291,6 +292,11 @@ async function youtubeProxy(request, env, endpoint) {
 async function handleFetch(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (url.pathname === '/archive-catalog.json' || url.pathname === '/api/archive/sync') {
+    const archive = await archiveCatalogHttp(request, env);
+    if (archive) return archive;
+    return reply(405, { error: 'Method not allowed' });
+  }
   if (url.pathname.startsWith('/api/youtube/')) return youtubeProxy(request, env, url.pathname.slice('/api/youtube/'.length));
   if (url.pathname === '/health' && request.method === 'GET') {
     const value = await env.PLAYLIST_KV?.get(SNAPSHOT_KEY);
@@ -324,6 +330,12 @@ async function handleFetch(request, env) {
 export default {
   async fetch(request, env) { return handleFetch(request, env); },
   async scheduled(_event, env, _ctx) {
+    if (_event?.cron === '*/30 * * * *') {
+      try { await runArchiveRefresh(env); }
+      catch { console.error('Archive scheduled refresh failed; last good catalog retained'); }
+      return;
+    }
+    // The existing daily mini-player job is unchanged.
     try {
       const snapshot = await createSnapshot(env);
       console.log('Scheduled playlist sync succeeded:', snapshot.count, 'tracks');

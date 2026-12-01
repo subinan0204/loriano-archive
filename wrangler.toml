@@ -8,4 +8,4 @@ binding = "PLAYLIST_KV"
 id = "71c79136ea7243a7ad7021cfaf83eb8b"
 
 [triggers]
-crons = ["17 0 * * *"]
+crons = ["17 0 * * *", "*/30 * * * *"]
