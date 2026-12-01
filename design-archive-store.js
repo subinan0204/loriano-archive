@@ -106,6 +106,30 @@ export function linkAsset(db, videoId, kind, expected, {asset, assetId}) {
     };
   });
 }
+// Save only checked and explicitly confirmed choices, without replacing a link.
+export function linkReviewedAssets(db, rows) {
+  const ids = new Set(), keys = new Set();
+  if (!Array.isArray(rows) || !rows.length || rows.length > 500) throw new Error('승인할 이미지 수를 확인해 주세요.');
+  const entries = rows.map(({videoId,kind,assetId}) => {
+    const key = keyFor(videoId,kind);
+    if (!isVideoId(videoId) || !KINDS.includes(kind) || typeof assetId !== 'string' || !uuidPattern.test(assetId) || ids.has(assetId) || keys.has(key)) throw changed();
+    ids.add(assetId); keys.add(key); return {videoId,kind,assetId,key};
+  });
+  return transaction(db,'readwrite',(assets,links,stop) => {
+    let pending = entries.length * 3;
+    let invalid = false;
+    const done = ok => {
+      if (invalid) return;
+      if (!ok) { invalid = true; stop(changed()); return; }
+      if (!--pending) for (const row of entries) links.add(row);
+    };
+    for (const row of entries) {
+      assets.get(row.assetId).onsuccess = ({target}) => done(target.result?.kind === row.kind);
+      links.getKey(row.key).onsuccess = ({target}) => done(target.result === undefined);
+      links.index('assetId').getKey(row.assetId).onsuccess = ({target}) => done(target.result === undefined);
+    }
+  });
+}
 export function unlinkAsset(db, key, expected, remove = false) {
   return transaction(db, 'readwrite', (assets, links, stop) => {
     links.get(key).onsuccess = ({target}) => {

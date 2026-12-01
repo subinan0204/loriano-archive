@@ -23,3 +23,7 @@
 - 배포는 기존 메인과 동일한 GitHub Pages main 루트. 메인 푸터에서 [디자인 아카이브](https://subinan0204.github.io/loriano-archive/design-archive.html)로 이동한다. 변경 소스는 `index.html`, `design-archive.html`, `design-archive.js`, `design-archive-store.js`와 새 `design-archive-playlist.js`(합계 5개). 디자인 CSS와 기존 플레이어 및 SW는 변경하지 않는다.
 - 기존 Worker의 공개 [GET /api/playlist](https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist)와 기존 `playlist:snapshot:v1` KV 데이터를 읽기 전용으로 재사용한다. 지정 목록은 매일 09:17 KST에 갱신한다. 30분 Cron은 채널 카탈로그용으로 별개이며 디자인 페이지가 쓰지 않는다. 서버 스냅샷은 0개 또는 이전 대비 20% 초과 감소, 중복·비공개/삭제 자리 표시·유실 등의 이상 응답을 거절하고 이전 정상 데이터를 유지한다. 이런 경우 운영 확인이 필요하며 강제 반영하지 않는다.
 - Pages가 성공한 소스 SHA를 기록하고 운영 코드 바이트 일치, Worker 수량/시각, UI 수량과 순서, PC 및 390px 푸터 이동, 공개 카탈로그 및 기존 컬러 페이지 회귀를 검증한다. 실제 실행은 [NEXT_SESSION.md](NEXT_SESSION.md) 최신 절 참조.
+
+## UI·검토 배포
+
+기존 main 루트 GitHub Pages에 디자인 독립 파일만 반영한다. 파일: `design-archive.html`, `design-archive.js`, `design-archive-store.js`, 추가 `design-archive-polish.css`, `design-archive-review.js`, `design-archive-brand.js`. 기존 CSS와 지정 재생목록 모듈·메인·Worker·KV·기존 메뉴/플레이어는 그대로. 브랜드는 이미 공개된 메인 HTML의 기존 이미지만 점진적으로 표시하며 새 이미지를 업로드하지 않는다. 배포 후 원본 Edge에서 이전 버전이 보일 경우 Ctrl+F5. 운영 SHA/검증은 NEXT_SESSION 참조.
