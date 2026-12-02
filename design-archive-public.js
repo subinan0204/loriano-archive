@@ -40,8 +40,11 @@ function videoCard(v) {
   const title = node('div','card-top'), chips = node('div','card-chips');
   chips.append(node('span',v.cover?'chip ready':'chip missing',v.cover?'공개 커버아트':'공개 커버아트 없음'));
   title.append(node('h3',null,v.title),chips);
-  const meta = node('p','context',[v.number ? `#${v.number}` : '번호 미확인',dateLabel(v)].filter(Boolean).join(' · ')+' · ');
-  const watch = node('a', null, `YouTube ID: ${v.id}`);
+  const meta = node('p','context card-meta');
+  meta.append(node('span',null,v.number ? `#${v.number}` : '번호 미확인'));
+  const date=dateLabel(v);
+  if(date){const time=node('time',null,date);time.dateTime=date;meta.append(time);}
+  const watch = node('a','watch-link','YouTube');
   watch.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
   watch.target = '_blank'; watch.rel = 'noopener noreferrer';
   watch.setAttribute('aria-label', `${v.title} YouTube에서 보기`);
