@@ -1,4 +1,24 @@
-import {isVideoId, normalizeVideos} from './design-archive-store.js';
+// Existing public metadata normalization and search, without a private storage dependency.
+export const isVideoId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
+export const titleKey = value => value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ').trim();
+const verifiedNumber = v => {
+  const n = (typeof v.description === 'string' ? v.description : '').match(/^\s*Subin['’]s CCM Piano Cover\s*#?\s*(\d{1,4})(?:\s|$)/i)?.[1];
+  return n && Number(n) > 0 ? Number(n) : null;
+};
+export function normalizeVideos(rows) {
+  const unique = new Map();
+  for (const v of rows) if (v && isVideoId(v.id) && !v.sample && typeof v.title === 'string' && v.title.trim()) {
+    if (!unique.has(v.id)) unique.set(v.id, {id: v.id, title: v.title, number: verifiedNumber(v), date: typeof v.publishedAt === 'string' ? v.publishedAt : '', thumb: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`});
+  }
+  return [...unique.values()];
+}
+export function searchVideos(rows, query) {
+  const key = titleKey(query);
+  if (!key) return rows;
+  const n = key.match(/^(?:#|no\.?\s*)?(\d{1,4})(?:번)?$/i)?.[1];
+  if (n) return rows.filter(v => v.number === Number(n) || (!key.startsWith('#') && key === n && titleKey(v.title).includes(key)));
+  return rows.filter(v => titleKey(v.title).includes(key) || v.id.toLowerCase() === key);
+}
 
 export const PLAYLIST_ID = 'PLw0Eei7VXrvLJuQGHTo56dq0bGX9cKhy-';
 export const ENDPOINT = 'https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist';

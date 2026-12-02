@@ -8,50 +8,31 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Design Archive</title>
-<link rel="stylesheet" href="design-archive.css">
+<link rel="stylesheet" href="design-archive.css?v=design7">
 <link rel="stylesheet" href="design-archive-polish.css?v=design4">
-<script type="module" src="design-archive.js?v=design4"></script>
+<script type="module" src="design-archive-public.js?v=design7"></script>
 <script type="module" src="design-archive-brand.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
 <header class="mast"><div class="wrap">
   <div class="brandline"><a class="back" href="./">‹ LORIANO 영상 아카이브</a><span class="mast-tag">수빈의 찬양 피아노 커버</span></div>
-  <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡의 두 가지 얼굴. 지정 재생목록의 썸네일과 커버아트를 나란히 보고 정리합니다.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
+  <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡에 담긴 두 가지 장면, 썸네일과 커버아트를 모으고 나란히 기록해 보세요.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
 </div></header>
-<main class="wrap" id="content">
-  <p id="status" class="feedback" role="status" tabindex="-1"></p>
-  <div class="archive-tools">
-  <nav class="switch" aria-label="디자인 아카이브 구역"><button type="button" id="tab-videos" aria-controls="videos" aria-pressed="true">영상 디자인</button><button type="button" id="tab-library" aria-controls="library" aria-pressed="false">미연결 이미지</button><button type="button" id="tab-review" aria-controls="review" aria-pressed="false">매칭 검토</button></nav>
-    <details class="storage-tools">
-      <summary>이미지 보관 및 백업</summary>
-      <p>이미지는 이 브라우저에만 보관되며 다른 기기와 자동으로 공유되지 않습니다.</p>
-      <div class="actions"><button id="persist" type="button" disabled>브라우저 보존 요청</button><button id="export" type="button" disabled>로컬 백업 저장</button><button id="restore" type="button" disabled>빈 보관함에 백업 복구</button></div>
-    </details>
-  </div>
+<main id="content">
+<div class="wrap"><nav class="switch" aria-label="디자인 아카이브 구역"><button type="button" id="tab-videos" aria-controls="videos" aria-pressed="true">영상 디자인</button></nav></div>
   <section id="videos" aria-labelledby="tab-videos">
+    <div class="wrap">
     <div class="gallery-heading"><h2 class="section-title">재생목록 갤러리</h2><button id="refresh-playlist" type="button">목록 다시 불러오기</button></div>
     <p class="section-intro">곡 제목이나 영상 번호로 찾고, 썸네일과 커버아트를 비교해 보세요.</p>
-    <div class="toolbar"><label>찬양 제목 또는 영상 번호 <input type="search" id="search" maxlength="150" placeholder="예: 거룩한 성 또는 #210"></label><label>표시 범위 <select id="filter"><option value="all">전체 영상</option><option value="cover">커버아트 미등록</option><option value="thumb">로컬 썸네일 미등록</option><option value="both">두 이미지 모두 등록</option></select></label></div>
-    <p class="context" id="video-count" aria-live="polite"></p><div class="grid" id="video-grid"></div><div id="video-pages" class="pagination"></div>
-  </section>
-  <section id="library" aria-labelledby="tab-library" hidden>
-    <h2 class="section-title">미연결 이미지 보관함</h2><p class="section-intro">여러 파일을 한 번에 보관할 수 있습니다. 영상은 자동으로 연결되지 않습니다. 연결을 해제하거나 교체한 이미지도 여기에 남습니다.</p>
-    <div class="actions"><button type="button" id="import-thumb" disabled>썸네일 여러 장 등록</button><button type="button" id="import-cover" disabled>커버아트 여러 장 등록</button></div><div class="toolbar"><label>파일 이름 찾기 <input id="file-search" type="search" maxlength="150"></label></div><p class="context" id="library-count" aria-live="polite"></p><div class="grid" id="library-grid"></div><div class="pagination" id="library-pages"></div>
-  </section>
-  <section id="review" aria-labelledby="tab-review" hidden>
-    <h2 class="section-title">곡별 이미지 검토</h2><p class="section-intro">이 브라우저의 미연결 썸네일과 커버아트를 지정 재생목록과 비교합니다.</p>
-    <p class="review-tip">체크만으로 저장되지 않습니다. 제목 일치 후보를 직접 선택한 뒤 최종 확인하세요. 유사 제목·중복·기존 연결은 한 장씩 확인해야 합니다.</p>
-    <div class="toolbar"><label>곡, 영상 번호 또는 파일명 <input id="review-search" type="search" placeholder="예: #5 또는 기대" maxlength="150"></label><label>검토 범위 <select id="review-filter"><option value="all">모든 미연결 이미지</option><option value="choose">선택 가능한 후보</option><option value="manual">직접 확인 필요</option></select></label></div>
-    <div class="review-actions"><button id="review-csv" type="button" disabled>검토표 CSV 다운로드</button><button id="review-clear" type="button" disabled>선택 지우기</button><button id="review-confirm" class="primary" type="button" disabled>선택한 항목 확인 (0)</button></div>
-    <p class="context" id="review-count" role="status"></p><div id="review-grid" class="review-stack"></div><div id="review-pages" class="pagination"></div>
+    <div class="toolbar"><label>찬양 제목 또는 영상 번호 <input type="search" id="search" maxlength="150" placeholder="예: 거룩한 성 또는 #210"></label><label>표시 범위 <select id="filter"><option value="all">전체 영상</option><option value="cover">공개 커버아트 없음</option><option value="thumb">공개 썸네일 없음</option><option value="both">두 이미지 모두 공개</option></select></label></div>
+    <p class="context" id="video-count" aria-live="polite"></p>
+    </div>
+    <div class="grid gallery-rail" id="video-grid"></div>
+    <div class="wrap"><div id="video-pages" class="pagination"></div></div>
   </section>
 </main>
-<footer class="wrap foot">LORIANO · 개인 영상 및 댓글 데이터와 분리된 보관함</footer>
-<input id="files" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-<input id="backup-file" type="file" accept=".loriano-design" hidden>
+<footer class="wrap foot">LORIANO · 공개 디자인 아카이브</footer>
 <dialog id="zoom" aria-labelledby="zoom-label"><div class="dialog-head"><h2 id="zoom-label">이미지 확대</h2><button id="zoom-close" type="button">닫기</button></div><img id="zoom-image" alt=""></dialog>
-<dialog id="decision" aria-labelledby="decision-title" aria-describedby="decision-text"><h2 id="decision-title"></h2><p id="decision-text"></p><div class="actions"><button id="decision-cancel" type="button" autofocus>취소</button><button id="decision-confirm" type="button" class="primary">확인</button></div></dialog>
-<dialog id="match" aria-labelledby="match-title"><div class="dialog-head"><h2 id="match-title">영상 선택</h2><button id="match-close" type="button">닫기</button></div><p id="match-hint"></p><label>찬양 제목 또는 영상 번호 <input type="search" id="match-search" maxlength="150" autofocus></label><p id="match-count" class="context" aria-live="polite"></p><div id="match-list" class="match-list"></div></dialog>
 </body>
 </html>
