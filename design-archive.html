@@ -8,9 +8,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Design Archive</title>
-<link rel="stylesheet" href="design-archive.css?v=design7">
+<link rel="stylesheet" href="design-archive.css?v=design8">
 <link rel="stylesheet" href="design-archive-polish.css?v=design4">
-<script type="module" src="design-archive-public.js?v=design7"></script>
+<script type="module" src="design-archive-public.js?v=design8"></script>
 <script type="module" src="design-archive-brand.js"></script>
 </head>
 <body>
@@ -20,10 +20,9 @@
   <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡에 담긴 두 가지 장면, 썸네일과 커버아트를 모으고 나란히 기록해 보세요.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
 </div></header>
 <main id="content">
-<div class="wrap"><nav class="switch" aria-label="디자인 아카이브 구역"><button type="button" id="tab-videos" aria-controls="videos" aria-pressed="true">영상 디자인</button></nav></div>
-  <section id="videos" aria-labelledby="tab-videos">
+  <section id="videos" aria-labelledby="gallery-title">
     <div class="wrap">
-    <div class="gallery-heading"><h2 class="section-title">재생목록 갤러리</h2><button id="refresh-playlist" type="button">목록 다시 불러오기</button></div>
+    <div class="gallery-heading"><h2 id="gallery-title" class="section-title">재생목록 갤러리</h2><button id="refresh-playlist" type="button">목록 다시 불러오기</button></div>
     <p class="section-intro">곡 제목이나 영상 번호로 찾고, 썸네일과 커버아트를 비교해 보세요.</p>
     <div class="toolbar"><label>찬양 제목 또는 영상 번호 <input type="search" id="search" maxlength="150" placeholder="예: 거룩한 성 또는 #210"></label><label>표시 범위 <select id="filter"><option value="all">전체 영상</option><option value="cover">공개 커버아트 없음</option><option value="thumb">공개 썸네일 없음</option><option value="both">두 이미지 모두 공개</option></select></label></div>
     <p class="context" id="video-count" aria-live="polite"></p>

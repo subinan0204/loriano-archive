@@ -19,3 +19,7 @@
 .mast{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 16% 8%,#b6def7 0,transparent 52%),radial-gradient(ellipse at 72% 3%,#fffefd 0,transparent 53%),linear-gradient(126deg,var(--sky) 12%,#fffdf7 55%,#f6cfce 100%)}
 .mast::after{content:"";pointer-events:none;position:absolute;z-index:-1;inset:auto 0 0;height:.85rem;opacity:.42;background:repeating-linear-gradient(90deg,transparent 0 11px,#9f7176 11px 16px,transparent 16px 47px) top left/100% 58% no-repeat,repeating-linear-gradient(90deg,#fffaf1 0 15px,#c6b2ad 15px 16px)}
 .mast h1{color:#2f405b}.mast .eyebrow{color:#713a58}.card{box-shadow:0 2px 10px #46365b08}
+
+/* Short, wrapping metadata without adding a second action row. */
+.card-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:.12rem .55rem}
+.card-meta .watch-link{white-space:nowrap;text-underline-offset:.16em}
