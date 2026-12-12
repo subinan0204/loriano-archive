@@ -16,3 +16,11 @@ R2·전용 D1과 별도 인증은 배포하지 않았다. 사용자가 기기 �
 - 스테이징 검증(2026-12-12): 재생목록 213곡, 조회수 9,893, 댓글 377, 구독자 362 확인. 운영 프록시 채널 응답도 구독자 362로 확인했다.
 - 변경 파일: `design-archive.html`, `design-archive-polish.css`(v=design5), `design-archive-public.js`(v=design9), 신규 `design-archive-stats.js`(v=design1), `tests/design-archive-stats.mjs`. 메인·색상 아카이브, Worker/KV, 로컬 이미지 저장·매칭은 변경하지 않았다.
 - 롤백: 이 변경 커밋을 revert하면 된다. 정적 파일만 되돌아가며 브라우저의 로컬 디자인 DB는 삭제되지 않는다.
+
+## 2026-12-12 스테이징 디자인 운영 반영 (배포 준비)
+
+- 스테이징(`loriano-cover-staging`)에서 검증한 리뉴얼 디자인을 공개 페이지에 이식: LORIANO 브랜드 라인(원형 아바타+워드마크), 히어로(‘찬양의 순간을, 디자인으로 기록하다.’·아치형 인물 프레임·태그라인), 겹침 통계 카드, 전시형 갤러리 카드(번호 라벨·썸네일/커버 비율 유지·COVER ART 준비 중 플레이스홀더), 썸네일 확대 시 16:9 maxres 우선 표시.
+- 운영 데이터 경로는 그대로다: 재생목록은 운영 동기화 Worker `/api/playlist`, 통계는 같은 Worker의 읽기 전용 YouTube 프록시(`/api/youtube/videos`, `/api/youtube/channels`)를 브라우저에서 호출한다. CSP `connect-src`는 기존 운영 경로만 허용하고 스테이징 주소는 포함하지 않는다.
+- 히어로/아바타 이미지는 신규 업로드 없이 기존 홈(`index.html`)에 이미 공개된 아바타를 재사용한다(`design-archive-brand.js`). 관리자 패널·암호 UI, 스테이징 안내 문구, 공개 커버아트 수 통계(공개 데이터 소스 없음)는 공개 페이지에 넣지 않았다.
+- 로컬 IndexedDB 커버 저장·매칭, 검색/필터/페이지네이션, 썸네일+커버 나란히 배치는 변경하지 않았다. 변경 파일: `design-archive.html`, `design-archive-polish.css`(v=design6), `design-archive-public.js`(v=design10), `design-archive-brand.js`(v=design1).
+- 롤백: 이 변경 커밋을 revert하면 된다. 정적 파일만 되돌아가며 브라우저의 로컬 디자인 DB는 삭제되지 않는다.

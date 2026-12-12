@@ -20,17 +20,30 @@ function button(label, action, options = {}) {
   return el;
 }
 $('zoom-close').addEventListener('click', () => $('zoom').close());
-$('zoom').addEventListener('close', () => $('zoom-image').removeAttribute('src'));
-function zoom(title, url) {
+$('zoom').addEventListener('close', () => {const img = $('zoom-image'); img.onload = img.onerror = null; img.removeAttribute('src'); delete $('zoom').dataset.kind;});
+const YT_HQ = /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg$/;
+function zoom(title, url, thumb) {
+  const img = $('zoom-image'), box = $('zoom');
   $('zoom-label').textContent = title;
-  $('zoom-image').alt = title;
-  $('zoom-image').src = url;
-  $('zoom').showModal();
+  img.alt = title; img.onload = img.onerror = null;
+  if (thumb) box.dataset.kind = 'thumb'; else delete box.dataset.kind;
+  if (thumb && YT_HQ.test(url)) {
+    // Prefer the 16:9 maxres image; fall back once to hqdefault if it is missing or only a tiny placeholder.
+    const back = () => {img.onload = img.onerror = null; img.src = url;};
+    img.onerror = back; img.onload = () => {if (img.naturalWidth < 640) back();};
+    img.src = url.replace('/hqdefault.jpg', '/maxresdefault.jpg');
+  } else img.src = url;
+  box.showModal();
 }
 function media(title, kind, url) {
-  const cls = `media ${kind === 'thumb' ? 'wide' : ''}`;
-  if (!url) return node('div', cls+' empty', kind === 'cover' ? '공개 커버아트 없음' : '공개 썸네일 없음');
-  const frame = button('', () => zoom(title,url), {className: cls, label: `${title} 확대`});
+  const cls = `media ${kind === 'thumb' ? 'wide' : 'cover'}`;
+  if (!url) {
+    if (kind !== 'cover') return node('div', cls+' empty', '공개 썸네일 없음');
+    const holder = node('div', cls+' empty cover-placeholder');
+    holder.append(node('span','ph-label','COVER ART'), node('span','ph-note','준비 중'));
+    return holder;
+  }
+  const frame = button('', () => zoom(title,url,kind === 'thumb'), {className: cls, label: `${title} 확대`});
   const img = node('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
   img.addEventListener('error', () => {frame.replaceChildren(document.createTextNode('이미지 표시 불가')); frame.disabled = true;});
   const icon = node('span','media-zoom','⌕'); icon.setAttribute('aria-hidden','true');
@@ -38,18 +51,18 @@ function media(title, kind, url) {
 }
 function videoCard(v) {
   const card = node('article','card');
-  const title = node('div','card-top'), chips = node('div','card-chips');
+  const head = node('div','card-top'), chips = node('div','card-chips'), titles = node('div','card-titles');
   chips.append(node('span',v.cover?'chip ready':'chip missing',v.cover?'공개 커버아트':'공개 커버아트 없음'));
-  title.append(node('h3',null,v.title),chips);
+  titles.append(node('span','card-no',v.number ? `#${v.number}` : '번호 미확인'), node('h3',null,v.title));
+  head.append(titles,chips);
   const meta = node('p','context card-meta');
-  meta.append(node('span',null,v.number ? `#${v.number}` : '번호 미확인'));
   const date=dateLabel(v);
   if(date){const time=node('time',null,date);time.dateTime=date;meta.append(time);}
   const watch = node('a','watch-link','YouTube');
   watch.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
   watch.target = '_blank'; watch.rel = 'noopener noreferrer';
   watch.setAttribute('aria-label', `${v.title} YouTube에서 보기`);
-  meta.append(watch); card.append(title,meta);
+  meta.append(watch); card.append(head,meta);
   const pair = node('div','pair');
   for (const [kind,heading] of [['thumb','YouTube 썸네일'],['cover','커버아트']]) {
     const slot = node('div','slot');
@@ -83,11 +96,11 @@ function render() {
   }
 }
 for (const [id,event] of [['search','input'],['filter','change']]) $(id).addEventListener(event, () => {state.page = 0; render();});
+const statTime = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 function renderStats() {
   $('stat-total').textContent = state.snapshot ? formatCount(state.videos.length) : '–';
-  const stamp = state.snapshot?.updatedAt;
-  $('stat-updated').textContent = stamp && Number.isFinite(Date.parse(stamp))
-    ? new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(stamp)) : '–';
+  const stamp = state.snapshot && Date.parse(state.snapshot.updatedAt);
+  $('stat-updated').textContent = Number.isFinite(stamp) ? statTime.format(stamp) : '–';
 }
 async function refreshStats() {
   // One stats fetch per playlist snapshot; failures keep the '–' placeholder.
@@ -104,6 +117,9 @@ async function refreshStats() {
 function applyPlaylist(next) {
   if (!next || (state.snapshot && Date.parse(next.updatedAt) <= Date.parse(state.snapshot.updatedAt))) return false;
   state.snapshot = next; state.videos = playlistVideos(next);
+  $('video-grid').lorianoVideos = state.videos;
+  $('video-grid').lorianoSnapshotAt = next.updatedAt;
+  document.dispatchEvent(new Event('loriano-videos-refreshed'));
   renderStats(); refreshStats();
   return true;
 }

@@ -7,24 +7,24 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://loriano-playlist-sync.subinan0204.workers.dev/api/youtube/videos https://loriano-playlist-sync.subinan0204.workers.dev/api/youtube/channels https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Design Archive</title>
+<title>LORIANO DESIGN ARCHIVE</title>
 <link rel="stylesheet" href="design-archive.css?v=design8">
-<link rel="stylesheet" href="design-archive-polish.css?v=design5">
-<script type="module" src="design-archive-public.js?v=design9"></script>
-<script type="module" src="design-archive-brand.js"></script>
+<link rel="stylesheet" href="design-archive-polish.css?v=design6">
+<script type="module" src="design-archive-public.js?v=design10"></script>
+<script type="module" src="design-archive-brand.js?v=design1"></script>
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
 <header class="mast"><div class="wrap">
-  <div class="brandline"><a class="back" href="./">‹ LORIANO 영상 아카이브</a><span class="mast-tag">수빈의 찬양 피아노 커버</span></div>
-  <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡에 담긴 두 가지 장면, 썸네일과 커버아트를 모으고 나란히 기록해 보세요.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
+  <div class="brandline"><a class="back" href="./"><span class="brand-avatar" aria-hidden="true"><img id="brand-avatar" alt="" width="56" height="56" hidden></span><span class="brand-text"><span class="brand-word">LORIANO</span><span class="brand-sub">SUBIN’S CCM PIANO COVER</span></span></a><span class="mast-tag">DESIGN ARCHIVE</span></div>
+  <div class="hero-panel"><div class="hero-copy"><p class="eyebrow">LORIANO DESIGN ARCHIVE</p><h1><span>찬양의 순간을,</span><span>디자인으로 기록하다.</span></h1><p class="lede">피아노 선율에 담긴 빛과 감성.<br>썸네일과 커버 아트에 담긴 찬양의 순간을 만나보세요.</p><p class="tagline"><i aria-hidden="true"></i><i aria-hidden="true"></i>EVERY SONG, A VISUAL STORY</p></div><div class="hero-figure" aria-hidden="true"><div class="hero-art"><img id="existing-portrait" alt="" width="360" height="360" hidden></div><p class="hero-caption">a little light, every day</p></div></div>
 </div></header>
 <main id="content">
   <section class="wrap stats" aria-label="아카이브 현황">
     <div class="stat"><strong id="stat-total">–</strong><span>전체 곡</span></div>
-    <div class="stat"><strong id="stat-views">–</strong><span>조회수</span></div>
-    <div class="stat"><strong id="stat-comments">–</strong><span>댓글</span></div>
-    <div class="stat"><strong id="stat-subscribers">–</strong><span>구독자</span></div>
+    <div class="stat"><strong id="stat-views" data-loriano-stat="views">–</strong><span>조회수</span></div>
+    <div class="stat"><strong id="stat-comments" data-loriano-stat="comments">–</strong><span>댓글</span></div>
+    <div class="stat"><strong id="stat-subscribers" data-loriano-stat="subscribers">–</strong><span>구독자</span></div>
     <div class="stat stat-time"><strong id="stat-updated">–</strong><span>재생목록 갱신 시각</span></div>
   </section>
   <section id="videos" aria-labelledby="gallery-title">
@@ -38,7 +38,7 @@
     <div class="wrap"><div id="video-pages" class="pagination"></div></div>
   </section>
 </main>
-<footer class="wrap foot">LORIANO · 공개 디자인 아카이브</footer>
+<footer class="wrap foot gallery-foot"><span>LORIANO DESIGN ARCHIVE</span></footer>
 <dialog id="zoom" aria-labelledby="zoom-label"><div class="dialog-head"><h2 id="zoom-label">이미지 확대</h2><button id="zoom-close" type="button">닫기</button></div><img id="zoom-image" alt=""></dialog>
 </body>
 </html>
