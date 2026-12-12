@@ -2,9 +2,10 @@
 // kept; private image storage and controls remain in the legacy/local modules.
 import {fetchPlaylist, readCachedPlaylist, saveCachedPlaylist, playlistVideos, searchVideos} from './design-archive-playlist.js?v=design7';
 import {fetchArchiveStats, formatCount} from './design-archive-stats.js?v=design1';
+import {fetchCoverMap, mergeCovers} from './design-archive-gallery.js?v=design1';
 
 const $ = id => document.getElementById(id);
-const state = {videos: [], snapshot: null, playlistFailed: false, staleWarning: null, refreshing: false, refreshedAt: 0, page: 0, statsKey: null};
+const state = {videos: [], snapshot: null, playlistFailed: false, staleWarning: null, refreshing: false, refreshedAt: 0, page: 0, statsKey: null, covers: new Map()};
 const dateLabel = v => /^\d{4}-\d\d-\d\d/.test(v.date) ? v.date.slice(0,10) : '';
 function node(tag, className, content) {
   const el = document.createElement(tag);
@@ -114,9 +115,23 @@ async function refreshStats() {
   $('stat-subscribers').textContent = formatCount(stats.subscribers);
   if (stats.views === null && stats.subscribers === null) state.statsKey = null; // allow retry on next refresh
 }
+async function refreshGallery() {
+  // Fetched alongside playlist refreshes, never per render. Failure keeps
+  // the previous covers (or placeholders when none loaded yet).
+  const covers = await fetchCoverMap();
+  if (!covers.size && state.covers.size) return;
+  const changed = covers.size !== state.covers.size || [...covers].some(([id, url]) => state.covers.get(id) !== url);
+  if (!changed) return;
+  state.covers = covers;
+  if (state.snapshot) {
+    state.videos = mergeCovers(state.videos, covers);
+    $('video-grid').lorianoVideos = state.videos;
+    if (!$('zoom').open) render();
+  }
+}
 function applyPlaylist(next) {
   if (!next || (state.snapshot && Date.parse(next.updatedAt) <= Date.parse(state.snapshot.updatedAt))) return false;
-  state.snapshot = next; state.videos = playlistVideos(next);
+  state.snapshot = next; state.videos = mergeCovers(playlistVideos(next), state.covers);
   $('video-grid').lorianoVideos = state.videos;
   $('video-grid').lorianoSnapshotAt = next.updatedAt;
   document.dispatchEvent(new Event('loriano-videos-refreshed'));
@@ -133,6 +148,7 @@ function logStalePlaylist() {
 async function refreshPlaylist() {
   if (state.refreshing || $('zoom').open) return;
   state.refreshing = true; state.refreshedAt = Date.now(); $('refresh-playlist').disabled = true;
+  const galleryJob = refreshGallery();
   try {
     const incoming = await fetchPlaylist();
     let accepted = incoming;
@@ -145,7 +161,7 @@ async function refreshPlaylist() {
     const changed = applyPlaylist(readCachedPlaylist());
     state.playlistFailed = !state.snapshot;
     if (changed || !state.snapshot) render();
-  } finally { refreshStats(); state.refreshing = false; $('refresh-playlist').disabled = false; logStalePlaylist(); }
+  } finally { await galleryJob; refreshStats(); state.refreshing = false; $('refresh-playlist').disabled = false; logStalePlaylist(); }
 }
 $('refresh-playlist').addEventListener('click', refreshPlaylist);
 const revisit = () => { if (!document.hidden && Date.now() - state.refreshedAt > 60_000) refreshPlaylist(); };

@@ -24,3 +24,10 @@ R2·전용 D1과 별도 인증은 배포하지 않았다. 사용자가 기기 �
 - 히어로/아바타 이미지는 신규 업로드 없이 기존 홈(`index.html`)에 이미 공개된 아바타를 재사용한다(`design-archive-brand.js`). 관리자 패널·암호 UI, 스테이징 안내 문구, 공개 커버아트 수 통계(공개 데이터 소스 없음)는 공개 페이지에 넣지 않았다.
 - 로컬 IndexedDB 커버 저장·매칭, 검색/필터/페이지네이션, 썸네일+커버 나란히 배치는 변경하지 않았다. 변경 파일: `design-archive.html`, `design-archive-polish.css`(v=design6), `design-archive-public.js`(v=design10), `design-archive-brand.js`(v=design1).
 - 롤백: 이 변경 커밋을 revert하면 된다. 정적 파일만 되돌아가며 브라우저의 로컬 디자인 DB는 삭제되지 않는다.
+
+## 2026-12-12 공개 커버아트 복원 (배포 준비)
+
+- 공개 페이지가 커버 갤러리를 불러오지 않아 연결된 커버아트가 전부 플레이스홀더로 보이던 문제를 수정: `design-archive-gallery.js`(v=design1)가 커버 Worker의 `GET /public/gallery.json`을 자격증명 없이 `no-store`로 읽어 영상 ID별 커버 URL을 병합한다. 재생목록 갱신과 함께 불러오며, 실패 시 기존 커버/플레이스홀더를 유지한다.
+- 커버 서비스 출처는 현재 `loriano-cover-staging.subinan0204.workers.dev` Worker다(2026-12-12 확인 시 live 커버 48장, 이미지는 같은 출처 `/public/image/<영상ID>/cover?v=<version>`). 이름이 스테이징이지만 실제 커버 저장소이므로, 향후 운영 이름으로 이전할 때는 `design-archive-gallery.js`의 `COVER_ORIGIN`과 HTML CSP 두 항목만 바꾸면 된다.
+- 갤러리 항목 검증: 영상 ID 형식, `kind=cover`, URL 출처·경로·버전 쿼리가 항목과 정확히 일치할 때만 사용한다. CSP `connect-src`에 갤러리 JSON 주소, `img-src`에 커버 Worker 출처를 추가했고 나머지 정책은 그대로다. 관리자 패널·스테이징 안내 문구는 공개 페이지에 없다.
+- 변경 파일: `design-archive.html`, `design-archive-public.js`(v=design11), 신규 `design-archive-gallery.js`, `tests/design-archive-gallery.mjs`. 롤백은 이 변경 커밋 revert.
