@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#D5EDFD">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: https://i.ytimg.com; connect-src https://loriano-playlist-sync.subinan0204.workers.dev/api/playlist https://loriano-playlist-sync.subinan0204.workers.dev/api/youtube/videos https://loriano-playlist-sync.subinan0204.workers.dev/api/youtube/channels https://subinan0204.github.io/loriano-archive/index.html; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Design Archive</title>
 <link rel="stylesheet" href="design-archive.css?v=design8">
-<link rel="stylesheet" href="design-archive-polish.css?v=design4">
-<script type="module" src="design-archive-public.js?v=design8"></script>
+<link rel="stylesheet" href="design-archive-polish.css?v=design5">
+<script type="module" src="design-archive-public.js?v=design9"></script>
 <script type="module" src="design-archive-brand.js"></script>
 </head>
 <body>
@@ -20,6 +20,13 @@
   <div class="hero-panel"><div><p class="eyebrow">LORIANO · 디자인 컬렉션</p><h1 lang="en">Design Archive</h1><p class="lede">찬양 한 곡에 담긴 두 가지 장면, 썸네일과 커버아트를 모으고 나란히 기록해 보세요.</p></div><div class="hero-art" aria-hidden="true"><img id="existing-portrait" alt="" width="160" height="160" hidden></div></div>
 </div></header>
 <main id="content">
+  <section class="wrap stats" aria-label="아카이브 현황">
+    <div class="stat"><strong id="stat-total">–</strong><span>전체 곡</span></div>
+    <div class="stat"><strong id="stat-views">–</strong><span>조회수</span></div>
+    <div class="stat"><strong id="stat-comments">–</strong><span>댓글</span></div>
+    <div class="stat"><strong id="stat-subscribers">–</strong><span>구독자</span></div>
+    <div class="stat stat-time"><strong id="stat-updated">–</strong><span>재생목록 갱신 시각</span></div>
+  </section>
   <section id="videos" aria-labelledby="gallery-title">
     <div class="wrap">
     <div class="gallery-heading"><h2 id="gallery-title" class="section-title">재생목록 갤러리</h2><button id="refresh-playlist" type="button">목록 다시 불러오기</button></div>

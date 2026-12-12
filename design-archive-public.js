@@ -1,9 +1,10 @@
 // Read-only entry point. Common gallery layout, search and playlist cache are
 // kept; private image storage and controls remain in the legacy/local modules.
 import {fetchPlaylist, readCachedPlaylist, saveCachedPlaylist, playlistVideos, searchVideos} from './design-archive-playlist.js?v=design7';
+import {fetchArchiveStats, formatCount} from './design-archive-stats.js?v=design1';
 
 const $ = id => document.getElementById(id);
-const state = {videos: [], snapshot: null, playlistFailed: false, staleWarning: null, refreshing: false, refreshedAt: 0, page: 0};
+const state = {videos: [], snapshot: null, playlistFailed: false, staleWarning: null, refreshing: false, refreshedAt: 0, page: 0, statsKey: null};
 const dateLabel = v => /^\d{4}-\d\d-\d\d/.test(v.date) ? v.date.slice(0,10) : '';
 function node(tag, className, content) {
   const el = document.createElement(tag);
@@ -82,9 +83,29 @@ function render() {
   }
 }
 for (const [id,event] of [['search','input'],['filter','change']]) $(id).addEventListener(event, () => {state.page = 0; render();});
+function renderStats() {
+  $('stat-total').textContent = state.snapshot ? formatCount(state.videos.length) : '–';
+  const stamp = state.snapshot?.updatedAt;
+  $('stat-updated').textContent = stamp && Number.isFinite(Date.parse(stamp))
+    ? new Intl.DateTimeFormat('ko-KR', {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(stamp)) : '–';
+}
+async function refreshStats() {
+  // One stats fetch per playlist snapshot; failures keep the '–' placeholder.
+  const key = state.snapshot ? `${state.snapshot.updatedAt}:${state.videos.length}` : null;
+  if (!key || state.statsKey === key) return;
+  state.statsKey = key;
+  const stats = await fetchArchiveStats(state.videos.map(v => v.id));
+  if (state.statsKey !== key) return;
+  $('stat-views').textContent = formatCount(stats.views);
+  $('stat-comments').textContent = formatCount(stats.comments);
+  $('stat-subscribers').textContent = formatCount(stats.subscribers);
+  if (stats.views === null && stats.subscribers === null) state.statsKey = null; // allow retry on next refresh
+}
 function applyPlaylist(next) {
   if (!next || (state.snapshot && Date.parse(next.updatedAt) <= Date.parse(state.snapshot.updatedAt))) return false;
-  state.snapshot = next; state.videos = playlistVideos(next); return true;
+  state.snapshot = next; state.videos = playlistVideos(next);
+  renderStats(); refreshStats();
+  return true;
 }
 function logStalePlaylist() {
   const stamp = state.snapshot?.updatedAt;
@@ -108,7 +129,7 @@ async function refreshPlaylist() {
     const changed = applyPlaylist(readCachedPlaylist());
     state.playlistFailed = !state.snapshot;
     if (changed || !state.snapshot) render();
-  } finally { state.refreshing = false; $('refresh-playlist').disabled = false; logStalePlaylist(); }
+  } finally { refreshStats(); state.refreshing = false; $('refresh-playlist').disabled = false; logStalePlaylist(); }
 }
 $('refresh-playlist').addEventListener('click', refreshPlaylist);
 const revisit = () => { if (!document.hidden && Date.now() - state.refreshedAt > 60_000) refreshPlaylist(); };
