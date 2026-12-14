@@ -334,7 +334,6 @@ export default {
     if (_event?.cron === '*/30 * * * *') {
       try { await runArchiveRefresh(env); }
       catch { console.error('Archive scheduled refresh failed; last good catalog retained'); }
-      return;
     }
     // The existing daily mini-player job is unchanged.
     try {
